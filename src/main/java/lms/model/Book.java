@@ -1,32 +1,62 @@
 package lms.model;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
-public class Book implements Borrowable {
+import jakarta.persistence.Column;
+import jakarta.persistence.DiscriminatorValue;
+import jakarta.persistence.Entity;
+
+@Entity
+@DiscriminatorValue("book")
+public class Book extends Borrowable {
 	// Fields
-	private int 			id;
-	private String			isbn;
-	private String 			title;
-	private String 			author;
-	private String			publisher;
-	private List<String>	categories;
-	private int 			publicationYear;
-	private boolean 		checkedIn;
-	private CheckoutCard 	card;
+	
+	@Column
+	private String		isbn;
+	
+	@Column
+	private String 		title;
+	
+	@Column
+	private String 		author;
+	
+	@Column
+	private String		publisher;
+	
+	@Column
+	private Set<String>	categories;
+	
+	@Column
+	private int 		publicationYear;
+
 	
 	// Constructor
 	public Book(){
-		card = new CheckoutCard(id);
+		super();
+		categories = new HashSet<>();
+	}
+	
+	public Book(
+			String  	isbn,
+			String  	title,
+			String  	author,
+			String  	publisher,
+			Set<String> categories,
+			int 		publicationYear
+	) {
+		this.isbn 		= isbn;
+		this.title 		= title;
+		this.author 	= author;
+		this.publisher  = publisher;
+		this.categories = categories != null 
+						? categories
+						: new HashSet<>();
+		this.publicationYear = publicationYear;
 	}
 	
 	// Getters/Setters
-	public int getId() {
-		return id;
-	}
-
-	public void setId(int id) {
-		this.id = id;
-	}
 
 	public String getIsbn() {
 		return isbn;
@@ -60,11 +90,11 @@ public class Book implements Borrowable {
 		this.publisher = publisher;
 	}
 
-	public List<String> getCategories() {
+	public Set<String> getCategories() {
 		return categories;
 	}
 
-	public void setCategories(List<String> categories) {
+	public void setCategories(Set<String> categories) {
 		this.categories = categories;
 	}
 
@@ -74,22 +104,6 @@ public class Book implements Borrowable {
 
 	public void setPublicationYear(int publicationYear) {
 		this.publicationYear = publicationYear;
-	}
-
-	public boolean isCheckedIn() {
-		return checkedIn;
-	}
-
-	public void setCheckedIn(boolean checkedIn) {
-		this.checkedIn = checkedIn;
-	}
-
-	public CheckoutCard getCard() {
-		return card;
-	}
-
-	public void setCard(CheckoutCard card) {
-		this.card = card;
 	}
 
 	@Override
@@ -113,7 +127,7 @@ public class Book implements Borrowable {
 	}
 
 	@Override
-	public void addRecord(int userID, Events event) {
+	public void addRecord(Long userID, Events event) {
 		card.addRecord(userID, event);
 	}
 
@@ -126,4 +140,23 @@ public class Book implements Borrowable {
 	public List<Record> getHistory(){
 		return card.getHistory();
 	}
+	
+	public static Book create(
+			String  	isbn,
+			String  	title,
+			String  	author,
+			String  	publisher,
+			Set<String> categories,
+			int 		publicationYear
+	) {
+		return new Book(
+				isbn,
+				title,
+				author,
+				publisher,
+				categories,
+				publicationYear
+		);
+	}
+
 }

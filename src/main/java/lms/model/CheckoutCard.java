@@ -3,23 +3,21 @@ package lms.model;
 import java.util.LinkedList;
 import java.util.List;
 
-import lms.repository.BookRepository;
+import lms.repository.BorrowableRepository;
 import lms.repository.RecordRepository;
-import lms.services.BookCatalogService;
-import lms.services.RecordCatalogService;
+import lms.services.BorrowableService;
+import lms.services.RecordService;
 
-public class CheckoutCard implements Borrowable{
+public class CheckoutCard implements RecordObservable{
 	
 	// Fields
 	
-	private static final RecordCatalogService catServ  = new RecordRepository();
-	private static final BookCatalogService   bookServ = new BookRepository();
+	//private static final RecordService 		catServ  = new RecordRepository();
+	//private static final BorrowableService   bookServ = new BorrowableRepository();
 	
-	
-	private int itemId;
+	private Long itemId;
 	private List<Record> history;
 	private List<RecordObserver> observers;
-	
 	
 	// Constructor
 	
@@ -28,7 +26,7 @@ public class CheckoutCard implements Borrowable{
 		this.observers = new LinkedList<>();
 	};
 	
-	public CheckoutCard(int itemId) {
+	public CheckoutCard(Long itemId) {
 		this.itemId = itemId;
 		this.history = new LinkedList<>();
 		this.observers = new LinkedList<>();
@@ -36,20 +34,22 @@ public class CheckoutCard implements Borrowable{
 	
 	// Methods
 	
-	public void setItemId(int itemId) {
+	public void setItemId(Long itemId) {
 		this.itemId = itemId;
 	}
 	
-	public int getItemId() {
+	public Long getItemId() {
 		return this.itemId;
 	}
 	
 	public int getCountTotal(String isbn) {
-		return bookServ.getCountByISBN(isbn);
+		return 0;
+		//return bookServ.getCountByISBN(isbn);
 	}
 	
 	public int getCountAvailable(String isbn) {
-		return bookServ.getCountAvailable(isbn);
+		return 0;
+		//return bookServ.getCountAvailable(isbn);
 	}
 	
 	public Record getRecord(int index) {
@@ -75,18 +75,14 @@ public class CheckoutCard implements Borrowable{
 	}
 	
 	@Override
-	public void addRecord(int userId, Events event) {
+	public void addRecord(Long userId, Events event) {
 		Record rec = Record.create(
 				itemId,
 				userId, 
 				event
 		);
 		history.add(rec);
-		catServ.createRecord(
-				itemId, 
-				userId, 
-				event
-		);
+		//catServ.save(rec);
 		notifyObservers(rec);
 	}
 
@@ -101,7 +97,7 @@ public class CheckoutCard implements Borrowable{
 		return this.history;
 	}
 	
-	public static CheckoutCard create(int id) {
+	public static CheckoutCard create(Long id) {
 		return new CheckoutCard(id);
 	}
 }

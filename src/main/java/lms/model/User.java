@@ -27,7 +27,7 @@ public class User implements RecordObserver {
 	// Fields
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-    private int 	userId;
+    private Long 	userId;
 	
 	@Column
     private String 	userName;
@@ -47,7 +47,7 @@ public class User implements RecordObserver {
     }
     
     // Getters
-    public int getUserID() { 
+    public Long getUserId() { 
     	return this.userId; 
     }
     public String getUserName() { 
@@ -63,7 +63,7 @@ public class User implements RecordObserver {
     	return this.borrowed;
     }
     // Setters
-    public void setUserID(int userId) {
+    public void setUserId(Long userId) {
     	this.userId = userId;
     }
     
@@ -118,7 +118,7 @@ public class User implements RecordObserver {
 	 */
 	@Override
 	public void onNewRecord(Record rec) {
-		int    userId = rec.getUserId();
+		Long    userId = rec.getUserId();
 		Events event  = rec.getEvent();
 		
 ;		// Ignore if its not this user

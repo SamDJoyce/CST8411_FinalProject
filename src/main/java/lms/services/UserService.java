@@ -1,8 +1,7 @@
 package lms.services;
 
-import java.util.HashMap;
+import java.util.List;
 
-import lms.model.Role;
 import lms.model.User;
 /**
  * @author Sam Joyce 041175029
@@ -11,25 +10,14 @@ import lms.model.User;
  */
 public interface UserService {
 
-	public User createUser( 
-			String userName,
-			String passHash,
-			Role   role);
+	List<User> findAll();
 	
-	public User updateUser( 
-			int	   userID,
-			String userName,
-			String passHash,
-			Role   role);
+	User findById(Long id);
 	
-	public void deleteUser( int userID );
+	User save(User user);
 	
-	public User getUser( int userID );
+	void delete(User user);
 	
-	public User getUserByName(String userName);
 	
-	public HashMap<Integer, User> getAllUsers();
-	
-	public HashMap<Integer, User> getUsersByRole(Role role);
 	
 }

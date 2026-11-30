@@ -28,13 +28,13 @@ public class Record {
 	
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	protected int    recordId;
+	protected Long recordId;
 	
 	@Column
-	protected int    itemId;
+	protected Long itemId;
 	
 	@Column
-	protected int	 userId;
+	protected Long userId;
 	
 	@Column
 	@Temporal(TemporalType.TIMESTAMP)
@@ -49,30 +49,31 @@ public class Record {
 	
 	
 	// Constructors
-	public Record() {};
+	public Record() {
+		
+	};
 	
 		// New Record
-	public Record(int itemId, int userId, Events event) {
-		// When the record was created
+	public Record(Long itemId, Long userId, Events event) {
+		// Creation timestamp
 		timeStamp = LocalDateTime.now();
-		// What item this record represents
+		
 		this.itemId = itemId;
 		this.userId = userId;
 		this.event  = event;
-		// If the book is being checked out, set a due date
-		if (event == Events.CHECKED_OUT) {
-			this.dueDate = timeStamp.plusWeeks(BORROW_TIME_WEEKS);
-		} else {
-			this.dueDate = null;
-		}
+		
+		parseEvent(event);
 	}
+	
 		// Existing Record
-	public Record(int recordId, 
-			      int itemId, 
-			      int userId, 
-			      LocalDateTime timeStamp,
-			      Events event,
-			      LocalDateTime dueDate) {
+	public Record(
+			Long recordId, 
+			Long itemId, 
+			Long userId, 
+			LocalDateTime timeStamp,
+			Events event,
+			LocalDateTime dueDate
+	) {
 		this.recordId  = recordId;
 		this.itemId    = itemId;
 		this.userId    = userId;
@@ -83,24 +84,24 @@ public class Record {
 	
 	// Setters/Getters
 		// Record Id
-	public void setRecordId(int recordId) {
+	public void setRecordId(Long recordId) {
 		this.recordId = recordId;
 	}
-	public int getRecordId() {
+	public Long getRecordId() {
 		return this.recordId;
 	}
 		// Item Id
-	public void setItemId(int itemId) {
+	public void setItemId(Long itemId) {
 		this.itemId = itemId;
 	}
-	public int getItemId() {
+	public Long getItemId() {
 		return this.itemId;
 	}
 		// User Id
-	public void setUserId (int userId) {
+	public void setUserId (Long userId) {
 		this.userId = userId;
 	}
-	public int getUserId () {
+	public Long getUserId () {
 		return userId;
 	}
 		// Event
@@ -135,10 +136,19 @@ public class Record {
 	}
 	
 	public static Record create(
-			int itemId, 
-			int userId, 
+			Long itemId, 
+			Long userId, 
 			Events event) {
 		return new Record(itemId, userId, event);
+	}
+	
+	private void parseEvent(Events event) {
+		// If the book is being checked out, set a due date
+		if (event == Events.CHECKED_OUT) {
+			this.dueDate = timeStamp.plusWeeks(BORROW_TIME_WEEKS);
+		} else {
+			this.dueDate = null;
+		}
 	}
 	
 }
