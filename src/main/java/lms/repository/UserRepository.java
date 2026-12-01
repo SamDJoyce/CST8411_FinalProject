@@ -6,6 +6,8 @@ import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.Transaction;
 
+import jakarta.persistence.NoResultException;
+import jakarta.persistence.NonUniqueResultException;
 import lms.model.User;
 import lms.services.UserService;
 
@@ -44,6 +46,52 @@ public class UserRepository implements UserService {
            
             return user;
         }
+	}
+	
+	/**
+	 * Find a User account by email.
+	 * 
+	 * @field 
+	 */
+	@Override
+	public User findByEmail(String email) {
+		try (Session session = sessionFactory.openSession()) {
+    		User user = 
+    				session.createQuery
+    				(
+                     "FROM User "
+                   + "WHERE email = :email",
+                     User.class 
+    				)
+    				.setParameter("email", email.toLowerCase())
+    				.getSingleResult();
+    		 
+    		 return user;
+    	}
+	}
+	
+	@Override
+	public boolean emailIsRegistered(String email) {
+		try (Session session = sessionFactory.openSession()) {
+    		User user = 
+    				session.createQuery
+    				(
+                     "FROM User "
+                   + "WHERE email = :email",
+                     User.class 
+    				)
+    				.setParameter("email", email.toLowerCase())
+    				.getSingleResult();
+    		 // If a single instance is found
+    		 return true;
+    	} catch (NonUniqueResultException e) {
+    		// This should never trigger as emails
+    		// are enforced as unique
+    		return true;
+    	} catch (NoResultException e) {
+    		// If the email is not found
+    		return false;
+    	}
 	}
 
 	@Override

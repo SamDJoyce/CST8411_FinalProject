@@ -5,6 +5,8 @@ import java.util.Set;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -43,7 +45,8 @@ public class User implements RecordObserver {
     private String 	passHash;
 	
 	@Column
-    private Role 	role;
+	@Enumerated(EnumType.STRING)
+    private Role role;
     
 	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "record_id")
@@ -63,7 +66,7 @@ public class User implements RecordObserver {
     ) {
     	this.firstName = firstName;
     	this.lastName  = lastName;
-    	this.email     = email;
+    	this.email     = email.toLowerCase();
     	this.passHash  = passhash;
     	this.role      = role;
     	this.borrowed  = new HashSet<>();
@@ -87,7 +90,7 @@ public class User implements RecordObserver {
     }
     
     public String getEmail() {
-    	return this.email;
+    	return this.email.toLowerCase();
     }
     
     public String getPassHash() { 
@@ -116,7 +119,7 @@ public class User implements RecordObserver {
     }
     
     public void setEmail(String email) {
-    	this.email = email;
+    	this.email = email.toLowerCase();
     }
     
     public void setPassHash(String passHash) { 
@@ -183,6 +186,16 @@ public class User implements RecordObserver {
 		}
 	}
     
+	
+	/**
+	 * Factory method to create User objects
+	 * @param firstName
+	 * @param lastName
+	 * @param email
+	 * @param passhash
+	 * @param role
+	 * @return	populated User object.
+	 */
     public static User create(
     		String firstName,
     		String lastName,

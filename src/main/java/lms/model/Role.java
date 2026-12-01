@@ -8,14 +8,17 @@ package lms.model;
  * @author Sam Joyce 041175029
  */
 public enum Role {
-	VISITOR(0),
-	REGISTERED(1),
-	EMPLOYEE(2),
-	ADMIN(3);
+	VISITOR("visitor",0),
+	REGISTERED("registered",1),
+	EMPLOYEE("employee",2),
+	ADMIN("admin",3);
 	
+	private final String name;
 	private final int level;
 	
-	Role(int level){
+	Role(String name,
+		 int    level){
+		this.name = name;
 		this.level = level;
 	}
 	
@@ -58,6 +61,10 @@ public enum Role {
 		return this == ADMIN;
 	}
 	
+	public String getName() {
+		return this.name;
+	}
+	
 	// Return access level
 	public int getLevel() {
 		return this.level;
@@ -69,7 +76,14 @@ public enum Role {
 		return this.level >= thisLevel.level;
 	}
 	
+	@Override
+	public String toString() {
+		return this.name;
+	}
+	
 	/**
+	 * Create a User Role object from an integer
+	 * 
 	 * @param  level	An integer from 0 to 3
 	 * 					representing the user's role.
 	 * @return			The Role which corresponds to
@@ -83,4 +97,23 @@ public enum Role {
 		}
 		return VISITOR;
 	}
+	
+	/**
+	 * Create a User Role object from a string
+	 * 
+	 * @param name		A String representation of
+	 * 					the user's Role.
+	 * @return			The corresponding Role
+	 */
+	public static Role fromString(String name) {
+		for (Role r : Role.values()) {
+			if (r.getName()
+				.equalsIgnoreCase(name)
+			){
+				return r;
+			}
+		}
+		return VISITOR;
+	}
+	
 }
