@@ -38,7 +38,7 @@ public class Book extends Borrowable {
 		categories = new HashSet<>();
 	}
 	
-	public Book(
+	private Book(
 			String  	isbn,
 			String  	title,
 			String  	author,

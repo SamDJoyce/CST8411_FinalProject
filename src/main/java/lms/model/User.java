@@ -1,5 +1,6 @@
 package lms.model;
 
+import java.util.HashSet;
 import java.util.Set;
 
 import jakarta.persistence.Column;
@@ -30,7 +31,13 @@ public class User implements RecordObserver {
     private Long 	userId;
 	
 	@Column
-    private String 	userName;
+    private String 	firstName;
+	
+	@Column
+	private String lastName;
+	
+	@Column 
+	private String email;
 	
 	@Column
     private String 	passHash;
@@ -44,38 +51,82 @@ public class User implements RecordObserver {
     
     // Constructor
     public User() {
+    	this.borrowed  = new HashSet<>();
+    }
+    
+    private User(
+    		String firstName,
+    		String lastName,
+    		String email,
+    		String passhash,
+    		Role role
+    ) {
+    	this.firstName = firstName;
+    	this.lastName  = lastName;
+    	this.email     = email;
+    	this.passHash  = passhash;
+    	this.role      = role;
+    	this.borrowed  = new HashSet<>();
     }
     
     // Getters
     public Long getUserId() { 
     	return this.userId; 
     }
-    public String getUserName() { 
-    	return this.userName; 
+    
+    public String getfirstName() { 
+    	return this.firstName; 
     }
+    
+    public String getLastName() { 
+    	return this.lastName; 
+    }
+    
+    public String getFullName() {
+    	return firstName + " " + lastName;
+    }
+    
+    public String getEmail() {
+    	return this.email;
+    }
+    
     public String getPassHash() { 
     	return this.passHash;
     }
+    
     public Role checkRole() { 
     	return this.role;
     }
+    
     public Set<Record> getBorrowedBooks(){
     	return this.borrowed;
     }
+    
     // Setters
     public void setUserId(Long userId) {
     	this.userId = userId;
     }
     
-    public void setUserName(String userName) { 
-    	this.userName = userName; 
+    public void setFirstName(String firstName) { 
+    	this.firstName = firstName; 
     }
+    
+    public void setLastName(String lastName) { 
+    	this.lastName = lastName; 
+    }
+    
+    public void setEmail(String email) {
+    	this.email = email;
+    }
+    
     public void setPassHash(String passHash) { 
     	this.passHash = passHash; 
     }
+    
     public void setRole(Role role) { 
     	this.role = role;
     }
+    
     public void setBorrowedBooks(Set<Record> borrowed) {
     	this.borrowed = borrowed;
     }
@@ -132,7 +183,21 @@ public class User implements RecordObserver {
 		}
 	}
     
-    
+    public static User create(
+    		String firstName,
+    		String lastName,
+    		String email,
+    		String passhash,
+    		Role role		
+    ) {
+    	return new User (
+    				firstName,
+    				lastName,
+    				email,
+    				passhash,
+    				role
+    			);
+    }
     
     
 }

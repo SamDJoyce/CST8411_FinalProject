@@ -13,8 +13,8 @@ import jakarta.persistence.Temporal;
 import jakarta.persistence.TemporalType;
 
 /**
- * <p>Each record associates item Id, user Id, and event, along with a time stamp.
- * Can also contain a return date if it is a borrow record.</p>
+ * Each record associates item Id, user Id, and event, along with a time stamp.
+ * Can also contain a return date if it is a borrow record.
  * 
  * @author Sam Joyce 041175029
  */
@@ -49,24 +49,25 @@ public class Record {
 	
 	
 	// Constructors
-	public Record() {
-		
-	};
+	public Record() {};
 	
 		// New Record
-	public Record(Long itemId, Long userId, Events event) {
+	private Record(
+			Long itemId, 
+			Long userId, 
+			Events event
+	) {
 		// Creation timestamp
 		timeStamp = LocalDateTime.now();
 		
 		this.itemId = itemId;
 		this.userId = userId;
 		this.event  = event;
-		
 		parseEvent(event);
 	}
 	
 		// Existing Record
-	public Record(
+	private Record(
 			Long recordId, 
 			Long itemId, 
 			Long userId, 
@@ -138,8 +139,31 @@ public class Record {
 	public static Record create(
 			Long itemId, 
 			Long userId, 
-			Events event) {
-		return new Record(itemId, userId, event);
+			Events event
+	) {
+		return new Record(
+				itemId, 
+				userId, 
+				event
+		);
+	}
+	
+	public static Record create (
+			Long recordId, 
+			Long itemId, 
+			Long userId, 
+			LocalDateTime timeStamp,
+			Events event,
+			LocalDateTime dueDate		
+	) {
+		return new Record(
+				recordId,
+				itemId,
+				userId,
+				timeStamp,
+				event,
+				dueDate
+		);
 	}
 	
 	private void parseEvent(Events event) {

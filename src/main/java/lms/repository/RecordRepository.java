@@ -119,9 +119,19 @@ public class RecordRepository implements RecordService {
 	}
 
 	@Override
-	public List<Record> getBorrowedItemRecordsByUser(Long userID) {
-		// TODO Auto-generated method stub
-		return null;
+	public List<Record> getBorrowedItemRecordsByUser(Long userId) {
+		try (Session session = sessionFactory.openSession()) {
+    		List<Record> records = 
+    				session.createQuery(
+                     "FROM Record "
+                   + "WHERE userId = :userId "
+                   + "AND checkedIn = 0",
+                     Record.class )
+    				.setParameter("userId", userId)
+    				.getResultList();
+    		 
+    		 return records;
+    	}
 	}
 
 
