@@ -2,7 +2,7 @@ package lms.controller;
 
 import javafx.fxml.FXML;
 import javafx.scene.control.TextField;
-import lms.ViewModel.LoginViewModel;
+import lms.viewmodel.LoginViewModel;
 import lms.model.User;
 
 public class LoginController {

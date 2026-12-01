@@ -9,6 +9,7 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 import jakarta.persistence.Temporal;
 import jakarta.persistence.TemporalType;
 
@@ -20,6 +21,7 @@ import jakarta.persistence.TemporalType;
  */
 
 @Entity
+@Table(name = "records")
 public class Record {
 	
 	private final int BORROW_TIME_WEEKS = 2;

@@ -1,4 +1,4 @@
-package lms.ViewModel;
+package lms.viewmodel;
 
 public class SearchViewModel {
 

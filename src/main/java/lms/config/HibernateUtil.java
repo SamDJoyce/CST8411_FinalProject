@@ -4,6 +4,7 @@ import org.hibernate.SessionFactory;
 import org.hibernate.cfg.Configuration;
 
 import lms.model.Book;
+import lms.model.User;
 
 public class HibernateUtil {
 
@@ -16,6 +17,7 @@ public class HibernateUtil {
             
                 .addAnnotatedClass(Book.class)
                 .addAnnotatedClass(Record.class)
+                .addAnnotatedClass(User.class)
                 
                 .buildSessionFactory();
 
