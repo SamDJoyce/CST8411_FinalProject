@@ -6,47 +6,35 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
-
 import lms.config.HibernateUtil;
-import lms.controller.AccountCreationController;
+import lms.controller.LoginController;
 import lms.repository.UserRepository;
 import lms.services.UserService;
-import lms.viewmodel.AccountCreationViewModel;
+import lms.viewmodel.LoginViewModel;
 
 public class Main extends Application {
 
-    @Override
-    public void start(Stage primaryStage) throws Exception {
 
-        // Initialize the database service
-        UserService userService = new UserRepository(
-                HibernateUtil.getSessionFactory()
-        );
+	@Override
+	public void start(Stage primaryStage) throws Exception {
 
-        // Load the account creation view
-        FXMLLoader loader = new FXMLLoader(
-                getClass().getResource(
-                        "/lms/view/AccountCreationView.fxml"
-                )
-        );
-
-        Parent root = loader.load();
-
-        // Connect the controller to its ViewModel
-        AccountCreationController controller = loader.getController();
-
-        controller.setViewModel(
-                new AccountCreationViewModel(userService)
-        );
-
-        // Configure the application window
-        Scene scene = new Scene(root);
-
-        primaryStage.setTitle("Library Management System");
-        primaryStage.setScene(scene);
-        primaryStage.setResizable(false);
-        primaryStage.show();
-    }
+	    UserService userService =
+	            new UserRepository(HibernateUtil.getSessionFactory());
+	
+	    FXMLLoader loader = new FXMLLoader(
+	            getClass().getResource("/lms/view/LoginView.fxml")
+	    );
+	
+	    Parent root = loader.load();
+	
+	    LoginController controller = loader.getController();
+	
+	    controller.setViewModel(new LoginViewModel(userService));
+	
+	    primaryStage.setTitle("Library Management System");
+	    primaryStage.setScene(new Scene(root));
+	    primaryStage.show();
+	}
 
     @Override
     public void stop() {

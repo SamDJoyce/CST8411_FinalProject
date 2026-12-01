@@ -1,13 +1,21 @@
 
 package lms.controller;
 
+import java.io.IOException;
+
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
 import javafx.stage.Stage;
+import lms.config.HibernateUtil;
+import lms.repository.UserRepository;
 import lms.viewmodel.AccountCreationViewModel;
+import lms.viewmodel.LoginViewModel;
 
 public class AccountCreationController {
 
@@ -83,7 +91,29 @@ public class AccountCreationController {
 
     @FXML
     private void handleCancel() {
-        Stage stage = (Stage) cancelButton.getScene().getWindow();
-        stage.close();
+        try {
+            FXMLLoader loader = new FXMLLoader(
+                    getClass().getResource("/lms/view/LoginView.fxml")
+            );
+
+            Parent root = loader.load();
+
+            LoginController controller = loader.getController();
+
+            controller.setViewModel(
+                    new LoginViewModel(
+                            new UserRepository(HibernateUtil.getSessionFactory())
+                    )
+            );
+
+            Stage stage = (Stage) cancelButton.getScene().getWindow();
+
+            stage.setScene(new Scene(root));
+            stage.setTitle("Library Management System");
+
+        } catch (IOException e) {
+            errorLabel.setText("Unable to return to login.");
+            e.printStackTrace();
+        }
     }
 }
