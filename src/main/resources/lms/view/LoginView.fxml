@@ -24,7 +24,12 @@
 
     <Label text="Login"
            style="-fx-font-size: 16px;"/>
-
+           
+	<Label fx:id="successLabel"
+	       text=""
+	       wrapText="true"
+	       style="-fx-text-fill: green;"/>
+	       
     <TextField fx:id="emailField"
                promptText="Email address"
                maxWidth="300"/>

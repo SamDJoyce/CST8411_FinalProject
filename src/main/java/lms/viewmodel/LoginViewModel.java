@@ -75,7 +75,7 @@ public class LoginViewModel {
                         "Invalid email or password."
                 );
             }
-
+            // TODO redirect to search screen
             return user;
 
         } finally {

@@ -6,35 +6,36 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
+import lms.config.AdminSeed;
 import lms.config.HibernateUtil;
-import lms.controller.LoginController;
 import lms.repository.UserRepository;
-import lms.services.UserService;
-import lms.viewmodel.LoginViewModel;
 
 public class Main extends Application {
 
 
+
 	@Override
 	public void start(Stage primaryStage) throws Exception {
-
-	    UserService userService =
+	
+	    UserRepository userRepository =
 	            new UserRepository(HibernateUtil.getSessionFactory());
 	
+	    // Seed the administrator account.
+	    AdminSeed adminSeed = new AdminSeed(userRepository);
+	    adminSeed.seedAdmin();
+	
+	    // Launch the main search page.
 	    FXMLLoader loader = new FXMLLoader(
-	            getClass().getResource("/lms/view/LoginView.fxml")
+	            getClass().getResource("/lms/view/MainView.fxml")
 	    );
 	
 	    Parent root = loader.load();
-	
-	    LoginController controller = loader.getController();
-	
-	    controller.setViewModel(new LoginViewModel(userService));
 	
 	    primaryStage.setTitle("Library Management System");
 	    primaryStage.setScene(new Scene(root));
 	    primaryStage.show();
 	}
+
 
     @Override
     public void stop() {

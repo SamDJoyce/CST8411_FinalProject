@@ -68,24 +68,45 @@ public class AccountCreationController {
     @FXML
     private void handleRegister() {
         errorLabel.setText("");
-        successLabel.setText("");
 
         try {
             viewModel.newUser();
 
-            successLabel.setText("Your account has been created successfully!");
+            FXMLLoader loader = new FXMLLoader(
+                    getClass().getResource("/lms/view/LoginView.fxml")
+            );
 
-            // Clear password fields after successful registration
-            viewModel.passwordProperty().set("");
-            viewModel.confirmPasswordProperty().set("");
+            Parent root = loader.load();
+
+            LoginController controller = loader.getController();
+
+            controller.setViewModel(
+                    new LoginViewModel(
+                            new UserRepository(HibernateUtil.getSessionFactory())
+                    )
+            );
+
+            controller.setSuccessMessage(
+                    "Your account was created successfully! You can now log in."
+            );
+
+            Stage stage = (Stage) cancelButton.getScene().getWindow();
+
+            stage.setScene(new Scene(root));
+            stage.setTitle("Library Management System");
 
         } catch (IllegalArgumentException e) {
             errorLabel.setText(e.getMessage());
 
+        } catch (IOException e) {
+            errorLabel.setText("Unable to return to login.");
+            e.printStackTrace();
+
         } catch (RuntimeException e) {
             errorLabel.setText(
-                    "An unexpected error occurred while creating your account."
+                    "An unexpected error occurred. Please try again."
             );
+            e.printStackTrace();
         }
     }
 

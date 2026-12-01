@@ -18,6 +18,7 @@ import lms.model.User;
 import lms.viewmodel.LoginViewModel;
 import lms.viewmodel.AccountCreationViewModel;
 import lms.repository.UserRepository;
+import lms.config.AppSession;
 import lms.config.HibernateUtil;
 
 public class LoginController {
@@ -30,6 +31,9 @@ public class LoginController {
 
     @FXML
     private Label errorLabel;
+    
+    @FXML
+    private Label successLabel;
 
     @FXML
     private Button loginButton;
@@ -54,28 +58,61 @@ public class LoginController {
         );
     }
 
-    @FXML
-    private void handleLogin() {
-        errorLabel.setText("");
 
-        try {
-            User user = viewModel.login();
 
-            // Temporary success handling.
-            // We'll implement navigation to the main application view next.
-            System.out.println("Login successful: " + user.getEmail());
+@FXML
+private void handleLogin() {
 
-        } catch (IllegalArgumentException e) {
-            errorLabel.setText(e.getMessage());
+    errorLabel.setText("");
+    successLabel.setText("");
 
-        } catch (RuntimeException e) {
-            errorLabel.setText(
-                    "An unexpected error occurred. Please try again."
-            );
+    try {
 
-            e.printStackTrace();
-        }
+        User user = viewModel.login();
+
+        // Store the authenticated user.
+        AppSession.login(user);
+
+        // Return to the main search page.
+        FXMLLoader loader = new FXMLLoader(
+                getClass().getResource(
+                		"/lms/view/MainView.fxml"
+                )
+        );
+
+        Parent root = loader.load();
+
+        Stage stage = (Stage) loginButton
+				                .getScene()
+				                .getWindow();
+
+        stage.setScene(new Scene(root));
+        stage.setTitle("Library Management System");
+
+    } catch (IllegalArgumentException e) {
+
+        errorLabel.setText(e.getMessage());
+
+    } catch (IOException e) {
+
+        errorLabel.setText("Unable to open the main application.");
+
+        // Authentication succeeded, but navigation failed.
+        AppSession.logout();
+
+        e.printStackTrace();
+
+    } catch (RuntimeException e) {
+
+        errorLabel.setText(
+                "An unexpected error occurred. Please try again."
+        );
+
+        e.printStackTrace();
     }
+}
+
+
 
     @FXML
     private void handleCreateAccount() {
@@ -107,5 +144,9 @@ public class LoginController {
             errorLabel.setText("Unable to open account creation.");
             e.printStackTrace();
         }
+    }
+    
+    public void setSuccessMessage(String message) {
+        successLabel.setText(message);
     }
 }
