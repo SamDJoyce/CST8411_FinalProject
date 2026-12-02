@@ -4,6 +4,8 @@ import org.hibernate.SessionFactory;
 import org.hibernate.cfg.Configuration;
 
 import lms.model.Book;
+import lms.model.Borrowable;
+import lms.model.Record;
 import lms.model.User;
 
 public class HibernateUtil {
@@ -14,7 +16,7 @@ public class HibernateUtil {
     private static SessionFactory buildSessionFactory() {
         try {
             return new Configuration()
-            
+            	.addAnnotatedClass(Borrowable.class)
                 .addAnnotatedClass(Book.class)
                 .addAnnotatedClass(Record.class)
                 .addAnnotatedClass(User.class)

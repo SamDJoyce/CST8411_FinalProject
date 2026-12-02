@@ -8,9 +8,11 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import jakarta.persistence.Transient;
 
@@ -49,8 +51,14 @@ public class User implements RecordObserver {
     @Enumerated(EnumType.STRING)
     private Role role;
 
+    @OneToMany(
+    		mappedBy = "user", 
+    		fetch = FetchType.LAZY
+    )
+    private Set<Record> records = new HashSet<>();
+    
     @Transient
-    private Set<Record> borrowed;
+    private Set<Record> borrowed = new HashSet<>();
 
     // Constructor
     public User() {
@@ -172,11 +180,11 @@ public class User implements RecordObserver {
      */
     @Override
     public void onNewRecord(Record rec) {
-        Long userId = rec.getUserId();
+        User   u     = rec.getUser();
         Events event = rec.getEvent();
 
         // Ignore if it's not this user
-        if (!userId.equals(this.userId)) return;
+        if (u.getUserId() != this.userId) return;
 
         // Add a borrowed book to the user's list
         if (event.equals(Events.CHECKED_OUT)) {

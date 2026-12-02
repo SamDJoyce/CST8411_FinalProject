@@ -2,6 +2,10 @@
 package lms.model;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.mock;
+
+import java.util.HashSet;
+import java.util.Set;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -9,6 +13,7 @@ import org.junit.jupiter.api.Test;
 class UserTest {
 
     private User user;
+    private Borrowable item;
 
     @BeforeEach
     void setUp() {
@@ -21,6 +26,8 @@ class UserTest {
         );
 
         user.setUserId(1L);
+
+        item = mock(Borrowable.class);
     }
 
     // Construction tests
@@ -101,12 +108,12 @@ class UserTest {
     @Test
     void setBorrowedBooks_shouldReplaceCollection() {
         Record record = Record.create(
-                10L,
-                1L,
+                item,
+                user,
                 Events.CHECKED_OUT
         );
 
-        java.util.Set<Record> records = new java.util.HashSet<>();
+        Set<Record> records = new HashSet<>();
         records.add(record);
 
         user.setBorrowedBooks(records);
@@ -158,8 +165,8 @@ class UserTest {
     @Test
     void onNewRecord_shouldAddRecordWhenUserChecksOutItem() {
         Record record = Record.create(
-                10L,
-                1L,
+                item,
+                user,
                 Events.CHECKED_OUT
         );
 
@@ -171,8 +178,8 @@ class UserTest {
     @Test
     void onNewRecord_shouldRemoveRecordWhenUserReturnsItem() {
         Record record = Record.create(
-                10L,
-                1L,
+                item,
+                user,
                 Events.CHECKED_OUT
         );
 
@@ -189,9 +196,19 @@ class UserTest {
 
     @Test
     void onNewRecord_shouldIgnoreRecordsFromOtherUsers() {
+        User otherUser = User.create(
+                "Alex",
+                "Smith",
+                "alex@example.com",
+                "hashedPassword",
+                Role.REGISTERED
+        );
+
+        otherUser.setUserId(2L);
+
         Record record = Record.create(
-                10L,
-                2L,
+                item,
+                otherUser,
                 Events.CHECKED_OUT
         );
 
@@ -203,8 +220,8 @@ class UserTest {
     @Test
     void onNewRecord_shouldIgnoreUnrelatedEvents() {
         Record record = Record.create(
-                10L,
-                1L,
+                item,
+                user,
                 Events.ITEM_ADDED
         );
 

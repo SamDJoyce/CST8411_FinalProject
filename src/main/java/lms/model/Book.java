@@ -1,12 +1,20 @@
 package lms.model;
 
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
 import jakarta.persistence.DiscriminatorValue;
+import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OrderBy;
+import jakarta.persistence.Transient;
 
 @Entity
 @DiscriminatorValue("book")
@@ -25,12 +33,23 @@ public class Book extends Borrowable {
 	@Column
 	private String		publisher;
 	
-	@Column
+	@ElementCollection
+	@CollectionTable(
+		    name = "book_categories",
+		    joinColumns = @JoinColumn(name = "book_id")
+	)
+	@Column(name = "category")
 	private Set<String>	categories;
 	
 	@Column
 	private int 		publicationYear;
 
+    @OneToMany(mappedBy = "item", fetch = FetchType.LAZY)
+    @OrderBy("timestamp ASC")
+    private List<Record> history = new ArrayList<>();
+	
+	@Transient
+	private List<RecordObserver> observers = new ArrayList<>();
 	
 	// Constructor
 	public Book(){
@@ -95,7 +114,9 @@ public class Book extends Borrowable {
 	}
 
 	public void setCategories(Set<String> categories) {
-		this.categories = categories;
+	    this.categories = categories != null
+	            ? categories
+	            : new HashSet<>();
 	}
 
 	public int getPublicationYear() {
@@ -108,37 +129,48 @@ public class Book extends Borrowable {
 
 	@Override
 	public Record getRecord(int index) {
-		return card.getRecord(index);
+		return history.get(index);
 	}
 	
 	@Override
 	public void registerObserver(RecordObserver observer) {
-		card.registerObserver(observer);
+		observers.add(observer);
 	}
 
 	@Override
 	public void removeObserver(RecordObserver observer) {
-		card.removeObserver(observer);
+		observers.remove(observer);
 	}
 
 	@Override
 	public void notifyObservers(Record rec) {
-		card.notifyObservers(rec);
+		for (RecordObserver o : observers) {
+    		o.onNewRecord(rec);
+    	}
 	}
 
 	@Override
-	public void addRecord(Long userID, Events event) {
-		card.addRecord(userID, event);
+	public Record addRecord(User user, Events event) {
+		Record rec = Record.create(
+				this,
+				user, 
+				event
+		);
+		history.add(rec);
+		notifyObservers(rec);
+		return rec;
 	}
 
 	@Override
 	public void setHistory(List<Record> history) {
-		card.setHistory(history);	
+	    this.history = history != null
+	            	 ? history
+        			 : new ArrayList<>();
 	}
 	
 	@Override
 	public List<Record> getHistory(){
-		return card.getHistory();
+		return this.history;
 	}
 	
 	public static Book create(

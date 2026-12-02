@@ -24,15 +24,11 @@ public abstract class Borrowable implements RecordObservable {
 	@Column
 	protected boolean checkedIn;
 	
-	@Transient
-	protected CheckoutCard card;
-	
 	// -------
 	// Constructor
 	// -------
 	
 	public Borrowable() {
-		card 	  = new CheckoutCard();
 		checkedIn = true;
 	}
 	
@@ -43,7 +39,6 @@ public abstract class Borrowable implements RecordObservable {
 	
 	public void setId(Long id) {
 		this.id = id;
-		card.setItemId(id);
 	}
 	public boolean isCheckedIn() {
 		return checkedIn;
@@ -53,13 +48,4 @@ public abstract class Borrowable implements RecordObservable {
 		this.checkedIn = checkedIn;
 	}
 
-	public CheckoutCard getCard() {
-		return card;
-	}
-
-	public void setCard(CheckoutCard card) {
-		this.card = card;
-	}
-
-	
 }

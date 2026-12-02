@@ -13,6 +13,9 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import lms.model.Book;
+import lms.model.Borrowable;
+import lms.model.Record;
 import lms.model.Role;
 import lms.model.User;
 
@@ -53,6 +56,9 @@ class UserRepositoryTest {
                         "hibernate.show_sql",
                         "false"
                 )
+            	.addAnnotatedClass(Borrowable.class)
+                .addAnnotatedClass(Book.class)
+                .addAnnotatedClass(Record.class)
                 .addAnnotatedClass(User.class)
                 .buildSessionFactory();
     }

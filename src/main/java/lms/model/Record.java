@@ -1,181 +1,233 @@
+
 package lms.model;
 
 import java.time.LocalDateTime;
+import java.util.Objects;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
-import jakarta.persistence.Temporal;
-import jakarta.persistence.TemporalType;
 
 /**
- * Each record associates item Id, user Id, and event, along with a time stamp.
- * Can also contain a return date if it is a borrow record.
- * 
+ * Each record associates an item, user, and event with a timestamp.
+ * Can also contain a due date if it is a borrow record.
+ *
  * @author Sam Joyce 041175029
  */
 
 @Entity
 @Table(name = "records")
 public class Record {
-	
-	private final int BORROW_TIME_WEEKS = 2;
-	
-	// Fields
-	
-	@Id
-	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	protected Long recordId;
-	
-	@Column
-	protected Long itemId;
-	
-	@Column
-	protected Long userId;
-	
-	@Column
-	@Temporal(TemporalType.TIMESTAMP)
-	protected LocalDateTime timeStamp;
-	
-	@Column
-	@Temporal(TemporalType.TIMESTAMP)
-	protected LocalDateTime dueDate;
-	
-	@Enumerated(EnumType.STRING)
-	protected Events event;
-	
-	
-	// Constructors
-	public Record() {};
-	
-		// New Record
-	private Record(
-			Long itemId, 
-			Long userId, 
-			Events event
-	) {
-		// Creation timestamp
-		timeStamp = LocalDateTime.now();
-		
-		this.itemId = itemId;
-		this.userId = userId;
-		this.event  = event;
-		parseEvent(event);
-	}
-	
-		// Existing Record
-	private Record(
-			Long recordId, 
-			Long itemId, 
-			Long userId, 
-			LocalDateTime timeStamp,
-			Events event,
-			LocalDateTime dueDate
-	) {
-		this.recordId  = recordId;
-		this.itemId    = itemId;
-		this.userId    = userId;
-		this.timeStamp = timeStamp;
-		this.event     = event;
-		this.dueDate   = dueDate;
-	}
-	
-	// Setters/Getters
-		// Record Id
-	public void setRecordId(Long recordId) {
-		this.recordId = recordId;
-	}
-	public Long getRecordId() {
-		return this.recordId;
-	}
-		// Item Id
-	public void setItemId(Long itemId) {
-		this.itemId = itemId;
-	}
-	public Long getItemId() {
-		return this.itemId;
-	}
-		// User Id
-	public void setUserId (Long userId) {
-		this.userId = userId;
-	}
-	public Long getUserId () {
-		return userId;
-	}
-		// Event
-	public void setEvent(Events event) {
-		this.event = event;
-	}
-	public Events getEvent() {
-		return this.event;
-	}
-		// Time stamp
-	public void setTimeStamp(LocalDateTime timeStamp) {
-		this.timeStamp = timeStamp;
-	}
-	public LocalDateTime getTimeStamp() {
-		return timeStamp;
-	}
-		// DueDate
-	public void setDueDate(LocalDateTime dueDate) {
-		this.dueDate = dueDate;
-	}
-	public LocalDateTime getDueDate() {
-		return this.dueDate;
-	}
-	
-	public String toString() {
-		return "Record Id: " + recordId
-			  +", Item Id: " + itemId
-			  +", User Id: " + userId
-			  +", Time Stamp: " + timeStamp
-			  +", Event:" + event.toString();
-				
-	}
-	
-	public static Record create(
-			Long itemId, 
-			Long userId, 
-			Events event
-	) {
-		return new Record(
-				itemId, 
-				userId, 
-				event
-		);
-	}
-	
-	public static Record create (
-			Long recordId, 
-			Long itemId, 
-			Long userId, 
-			LocalDateTime timeStamp,
-			Events event,
-			LocalDateTime dueDate		
-	) {
-		return new Record(
-				recordId,
-				itemId,
-				userId,
-				timeStamp,
-				event,
-				dueDate
-		);
-	}
-	
-	private void parseEvent(Events event) {
-		// If the book is being checked out, set a due date
-		if (event == Events.CHECKED_OUT) {
-			this.dueDate = timeStamp.plusWeeks(BORROW_TIME_WEEKS);
-		} else {
-			this.dueDate = null;
-		}
-	}
-	
-}
 
+    private static final int BORROW_TIME_WEEKS = 2;
+
+    // Fields
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    protected Long recordId;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(
+        name = "item_id",
+        nullable = false
+    )
+    protected Borrowable item;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id")
+    private User user;
+
+    @Column(name = "time_stamp", nullable = false)
+    protected LocalDateTime timeStamp;
+
+    @Column(name = "due_date")
+    protected LocalDateTime dueDate;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    protected Events event;
+
+
+    // Constructors
+
+    public Record() {
+    }
+
+    // New Record
+    private Record(
+            Borrowable 	item,
+            User 		user,
+            Events 		event
+    ) {
+        this.item = Objects.requireNonNull(
+        				item, 
+        				"Item cannot be null."
+        				);
+        this.user = user;
+        this.event = Objects.requireNonNull(
+        				event, 
+        				"Event cannot be null."
+        				);
+
+        this.timeStamp = LocalDateTime.now();
+
+        parseEvent(event);
+    }
+
+    // Existing Record
+    private Record(
+            Long 			recordId,
+            Borrowable 		item,
+            User 			user,
+            LocalDateTime	timeStamp,
+            Events 			event,
+            LocalDateTime 	dueDate
+    ) {
+        this.recordId = recordId;
+        this.item = Objects.requireNonNull(
+        				item, 
+        				"Item cannot be null."
+        				);
+        this.user = user;
+        this.timeStamp = Objects.requireNonNull(
+        				timeStamp, 
+        				"Timestamp cannot be null."
+        				);
+        this.event = Objects.requireNonNull(
+        				event, 
+        				"Event cannot be null."
+        			 	);
+        this.dueDate = dueDate;
+    }
+
+
+    // Setters/Getters
+
+    // Record Id
+    public void setRecordId(Long recordId) {
+        this.recordId = recordId;
+    }
+
+    public Long getRecordId() {
+        return this.recordId;
+    }
+
+    // Item
+    public void setItem(Borrowable item) {
+        this.item = Objects.requireNonNull(
+        		item, 
+        		"Item cannot be null."
+        );
+    }
+
+    public Borrowable getItem() {
+        return this.item;
+    }
+
+    // User
+    public void setUser(User user) {
+        this.user = user;
+    }
+
+    public User getUser() {
+        return this.user;
+    }
+
+    // Event
+    public void setEvent(Events event) {
+        this.event = Objects.requireNonNull(
+        		event, 
+        		"Event cannot be null."
+        );
+    }
+
+    public Events getEvent() {
+        return this.event;
+    }
+
+    // Timestamp
+    public void setTimeStamp(LocalDateTime timeStamp) {
+        this.timeStamp = Objects.requireNonNull(
+        		timeStamp, 
+        		"Timestamp cannot be null."
+        );
+    }
+
+    public LocalDateTime getTimeStamp() {
+        return this.timeStamp;
+    }
+
+    // Due Date
+    public void setDueDate(LocalDateTime dueDate) {
+        this.dueDate = dueDate;
+    }
+
+    public LocalDateTime getDueDate() {
+        return this.dueDate;
+    }
+
+
+    // Object Methods
+
+    @Override
+    public String toString() {
+        return "Record Id: " + recordId
+             + ", Item Id: " + (item != null 
+             				 ? item.getId() 
+             				 : "-")
+             + ", User Id: " + (user != null 
+             				 ? user.getUserId() 
+             				 : "-")
+             + ", Time Stamp: " + timeStamp
+             + ", Event: " + event;
+    }
+
+
+    // Factory Methods
+
+    public static Record create(
+            Borrowable	item,
+            User 		user,
+            Events 		event
+    ) {
+        return new Record(item, user, event);
+    }
+
+    public static Record create(
+            Long 			recordId,
+            Borrowable		item,
+            User 			user,
+            LocalDateTime 	timeStamp,
+            Events 			event,
+            LocalDateTime 	dueDate
+    ) {
+        return new Record(
+            recordId,
+            item,
+            user,
+            timeStamp,
+            event,
+            dueDate
+        );
+    }
+
+
+    // Private Methods
+
+    private void parseEvent(Events event) {
+        if (event == Events.CHECKED_OUT) {
+            this.dueDate = timeStamp.plusWeeks(BORROW_TIME_WEEKS);
+        } else {
+            this.dueDate = null;
+        }
+    }
+}

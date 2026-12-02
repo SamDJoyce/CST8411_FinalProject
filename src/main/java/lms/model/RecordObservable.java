@@ -13,7 +13,7 @@ public interface RecordObservable {
 	
 	void notifyObservers(Record rec);
 	
-	void addRecord(Long userID, Events event);
+	Record addRecord(User user, Events event);
 	
 	Record getRecord(int index);
 	

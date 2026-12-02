@@ -1,7 +1,10 @@
 package lms.services;
 
-import lms.model.Record;
 import java.util.List;
+
+import lms.model.Borrowable;
+import lms.model.Record;
+import lms.model.User;
 /**
  * @author Sam Joyce 041175029
  * 
@@ -29,25 +32,25 @@ public interface RecordService {
 	 */
 	Record save(Record rec);
 	
-	/**
-	 * Delete a record from the DB
-	 * @param rec
-	 */
-	void delete(Record rec);
+//	/**
+//	 * Delete a record from the DB
+//	 * @param rec
+//	 */
+//	void delete(Record rec);
 	
 	/**
 	 * Retrieve all Records for a given Borrowable item
 	 * @param itemID
 	 * @return
 	 */
-	List<Record> getItemRecords(Long itemID);
+	List<Record> getItemRecords(Borrowable item);
 	
 	/**
 	 * Retrieve all Records for a given User
 	 * @param userID
 	 * @return
 	 */
-	List<Record> getUserRecords(Long userID);
+	List<Record> getUserRecords(User user);
 	
 	/**
 	 * Get records for all books a user has
