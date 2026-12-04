@@ -14,6 +14,9 @@ import lms.model.Record;
 import lms.model.User;
 import lms.repository.RecordRepository;
 
+/**
+ * 
+ */
 public class RecordDAO implements RecordRepository {
 
     private final SessionFactory sessionFactory;

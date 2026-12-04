@@ -1,5 +1,7 @@
 package lms.model;
 
+import java.time.LocalDateTime;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.DiscriminatorColumn;
 import jakarta.persistence.Entity;
@@ -8,7 +10,6 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Inheritance;
 import jakarta.persistence.InheritanceType;
-import jakarta.persistence.Transient;
 
 @Entity
 @Inheritance(strategy = InheritanceType.SINGLE_TABLE)
@@ -26,6 +27,9 @@ public abstract class Borrowable implements RecordObservable {
 	
 	@Column
 	protected boolean checkedIn;
+	
+	@Column(name = "due_date")
+	protected LocalDateTime dueDate;
 	
 	// -------
 	// Constructor
@@ -57,5 +61,13 @@ public abstract class Borrowable implements RecordObservable {
 
 	public void setActive(boolean active) {
 	    this.active = active;
+	}
+	
+	public LocalDateTime getDueDate() {
+	    return this.dueDate;
+	}
+
+	public void setDueDate(LocalDateTime dueDate) {
+	    this.dueDate = dueDate;
 	}
 }

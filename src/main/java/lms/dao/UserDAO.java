@@ -9,7 +9,7 @@ import org.hibernate.SessionFactory;
 import org.hibernate.Transaction;
 
 import lms.model.User;
-import lms.services.UserRepository;
+import lms.repository.UserRepository;
 
 public class UserDAO implements UserRepository {
 

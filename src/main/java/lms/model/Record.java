@@ -225,10 +225,33 @@ public class Record {
     // Private Methods
 
     private void parseEvent(Events event) {
-        if (event == Events.CHECKED_OUT) {
-            this.dueDate = timeStamp.plusWeeks(BORROW_TIME_WEEKS);
-        } else {
-            this.dueDate = null;
+        switch (event) {
+            case CHECKED_OUT:
+                this.dueDate = timeStamp
+                				.plusWeeks(
+                					BORROW_TIME_WEEKS
+                				);
+                break;
+
+            case RENEWED:
+            	if (this.dueDate == null) {
+            		this.dueDate 
+            			= LocalDateTime
+            				.now()
+            				.plusWeeks(
+            					BORROW_TIME_WEEKS
+            				);
+            	}
+            	
+            	LocalDateTime newDueDate 
+            		= item.getDueDate()
+            			  .plusWeeks(BORROW_TIME_WEEKS);
+                this.dueDate = newDueDate;
+                break;
+
+            default:
+                this.dueDate = null;
+                break;
         }
     }
 }

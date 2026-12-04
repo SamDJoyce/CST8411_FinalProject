@@ -1,8 +1,13 @@
 
 package lms.viewmodel;
 
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -12,7 +17,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import lms.model.Role;
 import lms.model.User;
-import lms.services.UserRepository;
+import lms.repository.UserRepository;
 import simple_password_utility.PasswordUtility;
 
 @ExtendWith(MockitoExtension.class)

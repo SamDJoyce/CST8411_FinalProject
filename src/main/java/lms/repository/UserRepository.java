@@ -1,4 +1,4 @@
-package lms.services;
+package lms.repository;
 
 import java.util.List;
 

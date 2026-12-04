@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
@@ -14,6 +15,8 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
+
+import java.time.LocalDateTime;
 
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
@@ -37,17 +40,22 @@ class CheckoutHandlerTest {
     private BorrowableDAO borrowableRepository;
     private RecordDAO recordRepository;
 
+    private User user;
+    
     private CheckoutHandler checkoutHandler;
 
     @BeforeEach
     void setUp() {
         sessionFactory = mock(SessionFactory.class);
+        
         session = mock(Session.class);
         transaction = mock(Transaction.class);
 
         borrowableRepository = mock(BorrowableDAO.class);
         recordRepository = mock(RecordDAO.class);
 
+        user = mock(User.class);
+        
         checkoutHandler = new CheckoutHandler(
             sessionFactory,
             borrowableRepository,
@@ -125,7 +133,7 @@ class CheckoutHandlerTest {
         // Act and Assert
         assertThrows(
             IllegalArgumentException.class,
-            () -> checkoutHandler.checkOut(null, mock(User.class))
+            () -> checkoutHandler.checkOut(null, user)
         );
 
         verifyNoInteractions(sessionFactory);
@@ -162,7 +170,7 @@ class CheckoutHandlerTest {
         // Act and Assert
         assertThrows(
             IllegalArgumentException.class,
-            () -> checkoutHandler.checkOut(1L, mock(User.class))
+            () -> checkoutHandler.checkOut(1L, user)
         );
 
         verify(transaction).rollback();
@@ -185,7 +193,7 @@ class CheckoutHandlerTest {
         // Act and Assert
         assertThrows(
             IllegalStateException.class,
-            () -> checkoutHandler.checkOut(1L, mock(User.class))
+            () -> checkoutHandler.checkOut(1L, user)
         );
 
         verify(transaction).rollback();
@@ -208,7 +216,7 @@ class CheckoutHandlerTest {
         // Act and Assert
         assertThrows(
             IllegalStateException.class,
-            () -> checkoutHandler.checkOut(1L, mock(User.class))
+            () -> checkoutHandler.checkOut(1L, user)
         );
 
         verify(transaction).rollback();
@@ -224,7 +232,6 @@ class CheckoutHandlerTest {
     void checkOut_RecordSaveFails_RollsBackTransaction() {
         // Arrange
         Book book = createBook();
-        User user = mock(User.class);
 
         when(sessionFactory.openSession()).thenReturn(session);
         when(session.beginTransaction()).thenReturn(transaction);
@@ -247,5 +254,182 @@ class CheckoutHandlerTest {
 
         verify(transaction).rollback();
         verify(transaction, never()).commit();
+    }
+    
+    @Test
+    void checkIn_Success() {
+        Book book = createBook();
+        book.setId(1L);
+        book.setCheckedIn(false);
+
+        when(sessionFactory.openSession()).thenReturn(session);
+        when(session.beginTransaction()).thenReturn(transaction);
+        when(borrowableRepository.findById(1L, session)).thenReturn(book);
+
+        when(borrowableRepository.save(book, session)).thenReturn(book);
+
+        when(recordRepository.save(any(Record.class), eq(session)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        Record result = checkoutHandler.checkIn(1L, user);
+
+        assertNotNull(result);
+        assertEquals(Events.RETURNED, result.getEvent());
+        assertEquals(user, result.getUser());
+        assertEquals(book, result.getItem());
+        assertNotNull(result.getTimeStamp());
+
+        assertTrue(book.isCheckedIn());
+
+        verify(borrowableRepository).save(book, session);
+        verify(recordRepository).save(any(Record.class), eq(session));
+        verify(transaction).commit();
+        verify(transaction, never()).rollback();
+    }
+    
+    @Test
+    void checkIn_NullItemId_ThrowsException() {
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> checkoutHandler.checkIn(null, user)
+        );
+
+        verifyNoInteractions(sessionFactory);
+    }
+    
+    @Test
+    void checkIn_NullUser_ThrowsException() {
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> checkoutHandler.checkIn(1L, null)
+        );
+
+        verifyNoInteractions(sessionFactory);
+    }
+    @Test
+    void checkIn_ItemNotFound_RollsBackTransaction() {
+        when(sessionFactory.openSession()).thenReturn(session);
+        when(session.beginTransaction()).thenReturn(transaction);
+        when(transaction.isActive()).thenReturn(true);
+        when(borrowableRepository.findById(1L, session)).thenReturn(null);
+        
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> checkoutHandler.checkIn(1L, user)
+        );
+
+        verify(transaction).rollback();
+        verify(transaction, never()).commit();
+        verifyNoInteractions(recordRepository);
+    }
+    
+    @Test
+    void checkIn_AlreadyCheckedIn_RollsBackTransaction() {
+        Book book = createBook();
+        book.setId(1L);
+        book.setCheckedIn(true);
+
+        when(sessionFactory.openSession()).thenReturn(session);
+        when(session.beginTransaction()).thenReturn(transaction);
+        when(borrowableRepository.findById(1L, session)).thenReturn(book);
+        when(transaction.isActive()).thenReturn(true);
+        
+        assertThrows(
+                IllegalStateException.class,
+                () -> checkoutHandler.checkIn(1L, user)
+        );
+
+        verify(transaction).rollback();
+        verify(transaction, never()).commit();
+        verifyNoInteractions(recordRepository);
+    }
+    
+    @Test
+    void checkIn_InactiveItem_RollsBackTransaction() {
+        Book book = createBook();
+        book.setId(1L);
+        book.setCheckedIn(false);
+        book.setActive(false);
+
+        when(sessionFactory.openSession()).thenReturn(session);
+        when(session.beginTransaction()).thenReturn(transaction);
+        when(borrowableRepository.findById(1L, session)).thenReturn(book);
+        when(transaction.isActive()).thenReturn(true);
+
+        assertThrows(
+                IllegalStateException.class,
+                () -> checkoutHandler.checkIn(1L, user)
+        );
+
+        verify(transaction).rollback();
+        verify(transaction, never()).commit();
+        verifyNoInteractions(recordRepository);
+    }
+    
+    @Test
+    void checkIn_RecordSaveFails_RollsBackTransaction() {
+        Book book = createBook();
+        book.setId(1L);
+        book.setCheckedIn(false);
+
+        when(sessionFactory.openSession()).thenReturn(session);
+        when(session.beginTransaction()).thenReturn(transaction);
+        when(borrowableRepository.findById(1L, session)).thenReturn(book);
+        when(transaction.isActive()).thenReturn(true);
+        when(recordRepository.save(any(Record.class), eq(session)))
+                .thenThrow(new RuntimeException("Database error"));
+
+        assertThrows(
+                RuntimeException.class,
+                () -> checkoutHandler.checkIn(1L, user)
+        );
+
+        verify(borrowableRepository).save(book, session);
+        verify(transaction).rollback();
+        verify(transaction, never()).commit();
+    }
+    
+    @Test
+    void renew_Success() {
+        Book book = createBook();
+        book.setId(1L);
+        book.setCheckedIn(false);
+
+        LocalDateTime originalDueDate =
+                LocalDateTime.of(2026, 12, 18, 0, 0);
+
+        book.setDueDate(originalDueDate);
+
+        when(sessionFactory.openSession()).thenReturn(session);
+        when(session.beginTransaction()).thenReturn(transaction);
+        when(borrowableRepository.findById(1L, session))
+                .thenReturn(book);
+
+        when(borrowableRepository.save(book, session))
+                .thenReturn(book);
+
+        when(recordRepository.save(any(Record.class), eq(session)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        Record result = checkoutHandler.renew(1L, user);
+
+        LocalDateTime expectedDueDate = originalDueDate.plusWeeks(2);
+
+        assertNotNull(result);
+        assertEquals(Events.RENEWED, result.getEvent());
+        assertEquals(book, result.getItem());
+        assertEquals(user, result.getUser());
+
+        assertEquals(expectedDueDate, result.getDueDate());
+        assertEquals(expectedDueDate, book.getDueDate());
+
+        assertFalse(book.isCheckedIn());
+
+        verify(borrowableRepository).save(book, session);
+        verify(recordRepository).save(any(Record.class), eq(session));
+
+        verify(transaction).commit();
+        verify(transaction, never()).rollback();
     }
 }

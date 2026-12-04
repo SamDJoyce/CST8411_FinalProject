@@ -9,7 +9,7 @@ import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.property.StringProperty;
 import lms.model.Role;
 import lms.model.User;
-import lms.services.UserRepository;
+import lms.repository.UserRepository;
 import simple_password_utility.PasswordUtility;
 
 public class AccountCreationViewModel {
