@@ -8,7 +8,7 @@ import javafx.scene.Scene;
 import javafx.stage.Stage;
 import lms.config.AdminSeed;
 import lms.config.HibernateUtil;
-import lms.repository.UserRepository;
+import lms.dao.UserDAO;
 
 public class Main extends Application {
 
@@ -17,8 +17,8 @@ public class Main extends Application {
 	@Override
 	public void start(Stage primaryStage) throws Exception {
 	
-	    UserRepository userRepository =
-	            new UserRepository(HibernateUtil.getSessionFactory());
+	    UserDAO userRepository =
+	            new UserDAO(HibernateUtil.getSessionFactory());
 	
 	    // Seed the administrator account.
 	    AdminSeed adminSeed = new AdminSeed(userRepository);

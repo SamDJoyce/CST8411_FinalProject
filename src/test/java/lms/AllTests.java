@@ -7,7 +7,8 @@ import org.junit.platform.suite.api.Suite;
 @SelectPackages({
     "lms.model",
     "lms.repository",
-    "lms.viewmodel"
+    "lms.viewmodel",
+    "lms.tools"
 })
 public class AllTests {
 

@@ -114,7 +114,7 @@ public class MainController {
 
             controller.setViewModel(
                     new lms.viewmodel.LoginViewModel(
-                            new lms.repository.UserRepository(
+                            new lms.dao.UserDAO(
                                     lms.config.HibernateUtil.getSessionFactory()
                             )
                     )

@@ -7,14 +7,14 @@ import java.util.Objects;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.property.StringProperty;
 import lms.model.User;
-import lms.services.UserService;
+import lms.services.UserRepository;
 import simple_password_utility.PasswordUtility;
 
 public class LoginViewModel {
 
     // Fields
 
-    private final UserService userServ;
+    private final UserRepository userRepo;
 
     private final StringProperty email =
             new SimpleStringProperty("");
@@ -24,9 +24,9 @@ public class LoginViewModel {
 
     // Constructor
 
-    public LoginViewModel(UserService userServ) {
-        this.userServ = Objects.requireNonNull(
-                userServ, "UserService cannot be null."
+    public LoginViewModel(UserRepository userRepo) {
+        this.userRepo = Objects.requireNonNull(
+        		userRepo, "UserRepository cannot be null."
         );
     }
 
@@ -68,7 +68,7 @@ public class LoginViewModel {
                     .trim()
                     .toLowerCase(Locale.ROOT);
 
-            User user = userServ.findByEmail(normalizedEmail);
+            User user = userRepo.findByEmail(normalizedEmail);
 
             if (!passwordMatches(user)) {
                 throw new IllegalArgumentException(

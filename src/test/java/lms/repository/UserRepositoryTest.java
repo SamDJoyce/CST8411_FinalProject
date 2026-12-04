@@ -13,6 +13,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import lms.dao.UserDAO;
 import lms.model.Book;
 import lms.model.Borrowable;
 import lms.model.Record;
@@ -22,7 +23,7 @@ import lms.model.User;
 class UserRepositoryTest {
 
     private static SessionFactory sessionFactory;
-    private UserRepository userRepository;
+    private UserDAO userRepository;
 
     @BeforeAll
     static void setUpDatabase() {
@@ -72,7 +73,7 @@ class UserRepositoryTest {
 
     @BeforeEach
     void setUp() {
-        userRepository = new UserRepository(sessionFactory);
+        userRepository = new UserDAO(sessionFactory);
 
         // Clear the database before each test.
         try (Session session = sessionFactory.openSession()) {

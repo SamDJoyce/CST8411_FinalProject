@@ -15,13 +15,13 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import lms.model.Role;
 import lms.model.User;
-import lms.services.UserService;
+import lms.services.UserRepository;
 
 @ExtendWith(MockitoExtension.class)
 class AccountCreationViewModelTest {
 
     @Mock
-    private UserService userServ;
+    private UserRepository userServ;
 
     private AccountCreationViewModel viewModel;
 

@@ -148,6 +148,7 @@ public class Record {
         		event, 
         		"Event cannot be null."
         );
+        parseEvent(event);
     }
 
     public Events getEvent() {

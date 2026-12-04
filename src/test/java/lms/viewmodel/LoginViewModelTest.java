@@ -12,14 +12,14 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import lms.model.Role;
 import lms.model.User;
-import lms.services.UserService;
+import lms.services.UserRepository;
 import simple_password_utility.PasswordUtility;
 
 @ExtendWith(MockitoExtension.class)
 class LoginViewModelTest {
 
     @Mock
-    private UserService userServ;
+    private UserRepository userServ;
 
     private LoginViewModel viewModel;
     private User user;

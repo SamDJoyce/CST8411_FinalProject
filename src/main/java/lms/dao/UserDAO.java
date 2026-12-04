@@ -1,5 +1,5 @@
 
-package lms.repository;
+package lms.dao;
 
 import java.util.List;
 import java.util.Locale;
@@ -9,14 +9,14 @@ import org.hibernate.SessionFactory;
 import org.hibernate.Transaction;
 
 import lms.model.User;
-import lms.services.UserService;
+import lms.services.UserRepository;
 
-public class UserRepository implements UserService {
+public class UserDAO implements UserRepository {
 
     private final SessionFactory sessionFactory;
 
     // Constructor
-    public UserRepository(SessionFactory sessionFactory) {
+    public UserDAO(SessionFactory sessionFactory) {
         this.sessionFactory = sessionFactory;
     }
 

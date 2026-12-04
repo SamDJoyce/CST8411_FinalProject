@@ -17,9 +17,9 @@ import javafx.stage.Stage;
 import lms.model.User;
 import lms.viewmodel.LoginViewModel;
 import lms.viewmodel.AccountCreationViewModel;
-import lms.repository.UserRepository;
 import lms.config.AppSession;
 import lms.config.HibernateUtil;
+import lms.dao.UserDAO;
 
 public class LoginController {
 
@@ -129,7 +129,7 @@ private void handleLogin() {
 
             controller.setViewModel(
                     new AccountCreationViewModel(
-                            new UserRepository(
+                            new UserDAO(
                             		HibernateUtil.getSessionFactory()
                             )
                     )

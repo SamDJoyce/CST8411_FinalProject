@@ -9,12 +9,12 @@ import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.property.StringProperty;
 import lms.model.Role;
 import lms.model.User;
-import lms.services.UserService;
+import lms.services.UserRepository;
 import simple_password_utility.PasswordUtility;
 
 public class AccountCreationViewModel {
 
-    private final UserService userServ;
+    private final UserRepository userRepo;
 
     // Email validation pattern
     private static final Pattern EMAIL_PATTERN =
@@ -42,10 +42,10 @@ public class AccountCreationViewModel {
 
     // Constructor
 
-    public AccountCreationViewModel(UserService userServ) {
-        this.userServ = Objects.requireNonNull(
-                userServ,
-                "UserService cannot be null."
+    public AccountCreationViewModel(UserRepository userRepo) {
+        this.userRepo = Objects.requireNonNull(
+        		userRepo,
+                "UserRepository cannot be null."
         );
     }
 
@@ -105,7 +105,7 @@ public class AccountCreationViewModel {
         );
 
         // Save the User and return the persisted object
-        return userServ.save(user);
+        return userRepo.save(user);
     }
 
 
@@ -155,7 +155,7 @@ public class AccountCreationViewModel {
         }
 
         // Check for an existing account
-        if (userServ.emailIsRegistered(normalizedEmail)) {
+        if (userRepo.emailIsRegistered(normalizedEmail)) {
 
             throw new IllegalArgumentException(
                     "An account with that email already exists."

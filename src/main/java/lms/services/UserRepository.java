@@ -8,7 +8,7 @@ import lms.model.User;
  * 
  * 
  */
-public interface UserService {
+public interface UserRepository {
 
 	List<User> findAll();
 	

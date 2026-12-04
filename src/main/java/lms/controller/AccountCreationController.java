@@ -13,7 +13,7 @@ import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
 import javafx.stage.Stage;
 import lms.config.HibernateUtil;
-import lms.repository.UserRepository;
+import lms.dao.UserDAO;
 import lms.viewmodel.AccountCreationViewModel;
 import lms.viewmodel.LoginViewModel;
 
@@ -82,7 +82,7 @@ public class AccountCreationController {
 
             controller.setViewModel(
                     new LoginViewModel(
-                            new UserRepository(HibernateUtil.getSessionFactory())
+                            new UserDAO(HibernateUtil.getSessionFactory())
                     )
             );
 
@@ -123,7 +123,7 @@ public class AccountCreationController {
 
             controller.setViewModel(
                     new LoginViewModel(
-                            new UserRepository(HibernateUtil.getSessionFactory())
+                            new UserDAO(HibernateUtil.getSessionFactory())
                     )
             );
 

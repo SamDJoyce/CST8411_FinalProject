@@ -21,6 +21,9 @@ public abstract class Borrowable implements RecordObservable {
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	protected Long id;
 	
+	@Column(nullable = false)
+	protected boolean active = true;
+	
 	@Column
 	protected boolean checkedIn;
 	
@@ -48,4 +51,11 @@ public abstract class Borrowable implements RecordObservable {
 		this.checkedIn = checkedIn;
 	}
 
+	public boolean isActive() {
+	    return active;
+	}
+
+	public void setActive(boolean active) {
+	    this.active = active;
+	}
 }

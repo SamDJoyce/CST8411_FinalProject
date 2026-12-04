@@ -1,16 +1,16 @@
 
 package lms.config;
 
+import lms.dao.UserDAO;
 import lms.model.Role;
 import lms.model.User;
-import lms.repository.UserRepository;
 import simple_password_utility.PasswordUtility;
 
 public class AdminSeed {
 
-    private final UserRepository userRepository;
+    private final UserDAO userRepository;
 
-    public AdminSeed(UserRepository userRepository) {
+    public AdminSeed(UserDAO userRepository) {
         this.userRepository = userRepository;
     }
 

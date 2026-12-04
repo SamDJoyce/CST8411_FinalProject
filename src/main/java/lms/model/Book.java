@@ -45,7 +45,7 @@ public class Book extends Borrowable {
 	private int 		publicationYear;
 
     @OneToMany(mappedBy = "item", fetch = FetchType.LAZY)
-    @OrderBy("timestamp ASC")
+    @OrderBy("timeStamp ASC")
     private List<Record> history = new ArrayList<>();
 	
 	@Transient

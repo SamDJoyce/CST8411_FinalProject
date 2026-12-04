@@ -1,134 +1,75 @@
-
 package lms.repository;
 
 import java.util.List;
-import java.util.Objects;
 
 import org.hibernate.Session;
-import org.hibernate.SessionFactory;
-import org.hibernate.Transaction;
 
 import lms.model.Borrowable;
-import lms.model.Events;
 import lms.model.Record;
 import lms.model.User;
-import lms.services.RecordService;
+/**
+ * @author Sam Joyce 041175029
+ * 
+ * 
+ */
+public interface RecordRepository {
 
-public class RecordRepository implements RecordService {
+	/**
+	 * Retrieve all Records
+	 * @return
+	 */
+	List<Record> findAll();
 
-    private final SessionFactory sessionFactory;
-
-    public RecordRepository(SessionFactory sessionFactory) {
-        this.sessionFactory = Objects.requireNonNull(
-            sessionFactory,
-            "SessionFactory cannot be null."
-        );
-    }
-
-    @Override
-    public List<Record> findAll() {
-        try (Session session = sessionFactory.openSession()) {
-            return session.createQuery(
-                "FROM Record r "
-              + "ORDER BY r.timeStamp ASC",
-                Record.class
-            ).getResultList();
-        }
-    }
-
-    @Override
-    public Record findById(Long id) {
-        if (id == null) {
-            return null;
-        }
-
-        try (Session session = sessionFactory.openSession()) {
-            return session.find(Record.class, id);
-        }
-    }
-
-    @Override
-    public Record save(Record record) {
-        Objects.requireNonNull(
-        		record, 
-        		"Record cannot be null."
-        );
-
-        Transaction transaction = null;
-
-        try (Session session = sessionFactory.openSession()) {
-            transaction = session.beginTransaction();
-
-            Record savedRecord = session.merge(record);
-
-            transaction.commit();
-
-            return savedRecord;
-
-        } catch (RuntimeException e) {
-            if (transaction != null 
-            &&  transaction.isActive()) {
-                transaction.rollback();
-            }
-
-            throw e;
-        }
-    }
-
-    @Override
-    public List<Record> getItemRecords(Borrowable item) {
-        if (item == null || item.getId() == null) {
-            return List.of();
-        }
-
-        try (Session session = sessionFactory.openSession()) {
-            return session.createQuery(
-                "FROM Record r "
-              + "WHERE r.item.id = :itemId "
-              + "ORDER BY r.timeStamp ASC",
-                Record.class
-            )
-            .setParameter("itemId", item.getId())
-            .getResultList();
-        }
-    }
-
-    @Override
-    public List<Record> getUserRecords(User user) {
-        if (user == null || user.getUserId() == null) {
-            return List.of();
-        }
-
-        try (Session session = sessionFactory.openSession()) {
-            return session.createQuery(
-                "FROM Record r "
-              + "WHERE r.user.userId = :userId "
-              + "ORDER BY r.timeStamp ASC",
-                Record.class
-            )
-            .setParameter("userId", user.getUserId())
-            .getResultList();
-        }
-    }
-
-    @Override
-    public List<Record> getBorrowedItemRecordsByUser(Long userId) {
-        if (userId == null) {
-            return List.of();
-        }
-
-        try (Session session = sessionFactory.openSession()) {
-            return session.createQuery(
-                "FROM Record r "
-              + "WHERE r.user.userId = :userId "
-              + "AND r.event = :event "
-              + "AND r.item.checkedIn = false "
-              + "ORDER BY r.timeStamp ASC",
-                Record.class
-            )
-            .setParameter("userId", userId)
-            .setParameter("event", Events.CHECKED_OUT)
-            .getResultList();
-        }
-    }
+	/**
+	 * Retrieve a Record by its ID
+	 * @param id
+	 * @return
+	 */
+	Record findById(Long id);
+	
+	/**
+	 * Save a new Record or update an existing one
+	 * @param rec
+	 * @return
+	 */
+	Record save(Record rec);
+	
+	/**
+	 * Save a record using an existing session.
+	 * Allows for atomic transaction which could
+	 * include other objects.
+	 * @param rec
+	 * @param session
+	 * @return
+	 */
+	Record save(Record rec, Session session);
+	
+//	/**
+//	 * Delete a record from the DB
+//	 * @param rec
+//	 */
+//	void delete(Record rec);
+	
+	/**
+	 * Retrieve all Records for a given Borrowable item
+	 * @param itemID
+	 * @return
+	 */
+	List<Record> getItemRecords(Borrowable item);
+	
+	/**
+	 * Retrieve all Records for a given User
+	 * @param userID
+	 * @return
+	 */
+	List<Record> getUserRecords(User user);
+	
+	/**
+	 * Get records for all books a user has
+	 * borrowed but not yet returned.
+	 * @param userID
+	 * @return
+	 */
+	List<Record> getBorrowedItemRecordsByUser (Long userID);
+	
 }
