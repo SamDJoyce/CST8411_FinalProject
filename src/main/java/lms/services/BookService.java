@@ -12,11 +12,15 @@ public interface BookService {
 
     Book updateBook(Book book, User user);
 
-    Book findById(Long bookId);
+    Book findBookById(Long bookId);
 
-    List<Book> findAll();
+    List<Book> findAllBooks();
 
     List<Record> getBookHistory(Long bookId);
 
-    void removeBook(Long bookId, User user);
+    Record removeBook(Long bookId, User user);
+    
+    Record markBookDamages(Long bookId, User user);
+    
+    Record markBookLost(Long id, User user);
 }

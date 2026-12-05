@@ -82,7 +82,8 @@ public class BorrowableDAO implements BorrowableRepository {
 	/**
 	 * Saves a Borrowable item to the DB.
 	 * 
-	 * @return The provided Borrowable item as saved in the DB.
+	 * @param 	The item to be saved.
+	 * @return 	The provided Borrowable item as saved in the DB.
 	 */
 	@Override
 	public Borrowable save(Borrowable item) {
@@ -117,7 +118,9 @@ public class BorrowableDAO implements BorrowableRepository {
 	}
 
 	/**
+	 * Remove a Borrowable item from the DB.
 	 * 
+	 * @param item	The item to be deleted
 	 */
 	@Override
 	public void delete(Borrowable item) {
@@ -143,81 +146,111 @@ public class BorrowableDAO implements BorrowableRepository {
     	}
 	}
 
-
+	/**
+	 * Returns a count of active items 
+	 * which share a secondary ID with the provided item.
+	 * 
+	 * @param id
+	 * @return 	The count of items similar to the
+	 * 			item provided.
+	 */
 	@Override
 	public int getCountById(Long id) {
-		// Null check ID
-		if (id == null) {
-            return 0;
-        }
-		
-		Borrowable item = findById(id);
-		
-		// Null check retrieved item.
-		if (item == null) {
-			return 0;
-		}
-		
-		Long count;
-		
-		switch (item.getType()) {
 
-	        case "book":
-	
-	            // Cast the item to Book to retrieve its ISBN
-	            Book book = (Book) item;
-	
-	            try (Session session = sessionFactory.openSession()) {
-	
-	                count = session.createQuery(
-	                        "SELECT COUNT(b) "
-	                      + "FROM Book b "
-	                      + "WHERE b.isbn = :isbn "
-	                      + "AND b.active = true",
-	                        Long.class
-	                )
-	                .setParameter("isbn", book.getIsbn())
-	                .getSingleResult();
-	
-	                return count.intValue();
-	            }
-	
-	        default:
-	            return 0;
-		}
+	    if (id == null) {
+	        return 0;
+	    }
+
+	    try (Session session = sessionFactory.openSession()) {
+	        return getCountById(id, session);
+	    }
 	}
 
 
+	/**
+	 * Returns a count of active, checked-in items 
+	 * which share a secondary ID.
+	 * Uses an existing session.
+	 * 
+	 * @return 
+	 */
 	@Override
 	public int getCountById(Long id, Session session) {
-		// Null check ID
-		if (id == null) {
-            return 0;
-        }
-		
-		return 0;
+
+	    if (id == null || session == null) {
+	        return 0;
+	    }
+
+	    Borrowable item = findById(id, session);
+
+	    if (!(item instanceof Book book)) {
+	        return 0;
+	    }
+
+	    Long count = session.createQuery(
+	            "SELECT COUNT(b) "
+	          + "FROM Book b "
+	          + "WHERE b.isbn = :isbn "
+	          + "AND b.active = true",
+	            Long.class
+	    )
+	    .setParameter("isbn", book.getIsbn())
+	    .getSingleResult();
+
+	    return count.intValue();
 	}
 
-
+	/**
+	 * Returns a count of active, checked-in items 
+	 * which share a secondary ID.
+	 * This means ISBN for books.
+	 * 
+	 * @return 
+	 */
 	@Override
 	public int getCountAvailableById(Long id) {
-		// Null check ID
-		if (id == null) {
-            return 0;
-        }
-		
-		return 0;
+
+	    if (id == null) {
+	        return 0;
+	    }
+
+	    try (Session session = sessionFactory.openSession()) {
+	        return getCountAvailableById(id, session);
+	    }
 	}
 
-
+	/**
+	 * Returns a count of active, checked-in items 
+	 * which share a secondary ID.
+	 * This means ISBN for books. 
+	 * 
+	 * @return The count of copies of the given item
+	 */
 	@Override
 	public int getCountAvailableById(Long id, Session session) {
-		// Null check ID
-		if (id == null) {
-            return 0;
-        }
-		
-		return 0;
+
+	    if (id == null || session == null) {
+	        return 0;
+	    }
+
+	    Borrowable item = findById(id, session);
+
+	    if (!(item instanceof Book book)) {
+	        return 0;
+	    }
+
+	    Long count = session.createQuery(
+	            "SELECT COUNT(b) "
+	          + "FROM Book b "
+	          + "WHERE b.isbn = :isbn "
+	          + "AND b.checkedIn = true "
+	          + "AND b.active = true",
+	            Long.class
+	    )
+	    .setParameter("isbn", book.getIsbn())
+	    .getSingleResult();
+
+	    return count.intValue();
 	}
 
 }
