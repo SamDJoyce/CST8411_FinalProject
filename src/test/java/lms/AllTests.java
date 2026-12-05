@@ -8,7 +8,7 @@ import org.junit.platform.suite.api.Suite;
     "lms.model",
     "lms.repository",
     "lms.viewmodel",
-    "lms.tools"
+    "lms.handler"
 })
 public class AllTests {
 

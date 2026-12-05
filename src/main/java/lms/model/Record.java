@@ -195,6 +195,13 @@ public class Record {
 
     // Factory Methods
 
+    /**
+     * 
+     * @param item
+     * @param user
+     * @param event
+     * @return
+     */
     public static Record create(
             Borrowable	item,
             User 		user,
@@ -203,6 +210,16 @@ public class Record {
         return new Record(item, user, event);
     }
 
+    /**
+     * 
+     * @param recordId
+     * @param item
+     * @param user
+     * @param timeStamp
+     * @param event
+     * @param dueDate
+     * @return
+     */
     public static Record create(
             Long 			recordId,
             Borrowable		item,
@@ -224,13 +241,15 @@ public class Record {
 
     // Private Methods
 
+    /**
+     * 
+     * @param event
+     */
     private void parseEvent(Events event) {
         switch (event) {
             case CHECKED_OUT:
                 this.dueDate = timeStamp
-                				.plusWeeks(
-                					BORROW_TIME_WEEKS
-                				);
+                				.plusWeeks(BORROW_TIME_WEEKS);
                 break;
 
             case RENEWED:
@@ -238,9 +257,7 @@ public class Record {
             		this.dueDate 
             			= LocalDateTime
             				.now()
-            				.plusWeeks(
-            					BORROW_TIME_WEEKS
-            				);
+            				.plusWeeks(BORROW_TIME_WEEKS);
             	}
             	
             	LocalDateTime newDueDate 

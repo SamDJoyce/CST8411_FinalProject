@@ -432,4 +432,260 @@ class CheckoutHandlerTest {
         verify(transaction).commit();
         verify(transaction, never()).rollback();
     }
+    
+    @Test
+    void checkOut_BorrowableSaveFails_RollsBackTransaction() {
+        Book book = createBook();
+        book.setId(1L);
+
+        when(sessionFactory.openSession()).thenReturn(session);
+        when(session.beginTransaction()).thenReturn(transaction);
+        when(transaction.isActive()).thenReturn(true);
+
+        when(borrowableRepository.findById(1L, session))
+                .thenReturn(book);
+
+        when(borrowableRepository.save(book, session))
+                .thenThrow(new RuntimeException("Database error"));
+
+        assertThrows(
+                RuntimeException.class,
+                () -> checkoutHandler.checkOut(1L, user)
+        );
+
+        verify(borrowableRepository).save(book, session);
+        verifyNoInteractions(recordRepository);
+
+        verify(transaction).rollback();
+        verify(transaction, never()).commit();
+    }
+    
+    @Test
+    void checkIn_BorrowableSaveFails_RollsBackTransaction() {
+        Book book = createBook();
+        book.setId(1L);
+        book.setCheckedIn(false);
+        book.setDueDate(LocalDateTime.of(2026, 12, 18, 0, 0));
+
+        when(sessionFactory.openSession()).thenReturn(session);
+        when(session.beginTransaction()).thenReturn(transaction);
+        when(transaction.isActive()).thenReturn(true);
+
+        when(borrowableRepository.findById(1L, session))
+                .thenReturn(book);
+
+        when(borrowableRepository.save(book, session))
+                .thenThrow(new RuntimeException("Database error"));
+
+        assertThrows(
+                RuntimeException.class,
+                () -> checkoutHandler.checkIn(1L, user)
+        );
+
+        verify(borrowableRepository).save(book, session);
+        verifyNoInteractions(recordRepository);
+
+        verify(transaction).rollback();
+        verify(transaction, never()).commit();
+    }
+    
+    @Test
+    void renew_NullItemId_ThrowsException() {
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> checkoutHandler.renew(null, user)
+        );
+
+        verifyNoInteractions(sessionFactory);
+        verifyNoInteractions(borrowableRepository);
+        verifyNoInteractions(recordRepository);
+    }
+    
+    @Test
+    void renew_NullUser_ThrowsException() {
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> checkoutHandler.renew(1L, null)
+        );
+
+        verifyNoInteractions(sessionFactory);
+        verifyNoInteractions(borrowableRepository);
+        verifyNoInteractions(recordRepository);
+    }
+    
+    @Test
+    void renew_ItemNotFound_RollsBackTransaction() {
+        when(sessionFactory.openSession()).thenReturn(session);
+        when(session.beginTransaction()).thenReturn(transaction);
+        when(transaction.isActive()).thenReturn(true);
+        when(borrowableRepository.findById(1L, session)).thenReturn(null);
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> checkoutHandler.renew(1L, user)
+        );
+
+        verify(transaction).rollback();
+        verify(transaction, never()).commit();
+        verifyNoInteractions(recordRepository);
+    }
+    
+    @Test
+    void renew_InactiveItem_RollsBackTransaction() {
+        Book book = createBook();
+        book.setId(1L);
+        book.setCheckedIn(false);
+        book.setActive(false);
+        book.setDueDate(LocalDateTime.of(2026, 12, 18, 0, 0));
+
+        when(sessionFactory.openSession()).thenReturn(session);
+        when(session.beginTransaction()).thenReturn(transaction);
+        when(transaction.isActive()).thenReturn(true);
+        when(borrowableRepository.findById(1L, session)).thenReturn(book);
+
+        assertThrows(
+                IllegalStateException.class,
+                () -> checkoutHandler.renew(1L, user)
+        );
+
+        verify(transaction).rollback();
+        verify(transaction, never()).commit();
+        verifyNoInteractions(recordRepository);
+    }
+    
+    @Test
+    void renew_AlreadyCheckedIn_RollsBackTransaction() {
+        Book book = createBook();
+        book.setId(1L);
+        book.setCheckedIn(true);
+        book.setDueDate(LocalDateTime.of(2026, 12, 18, 0, 0));
+
+        when(sessionFactory.openSession()).thenReturn(session);
+        when(session.beginTransaction()).thenReturn(transaction);
+        when(transaction.isActive()).thenReturn(true);
+        when(borrowableRepository.findById(1L, session)).thenReturn(book);
+
+        assertThrows(
+                IllegalStateException.class,
+                () -> checkoutHandler.renew(1L, user)
+        );
+
+        verify(transaction).rollback();
+        verify(transaction, never()).commit();
+        verifyNoInteractions(recordRepository);
+    }
+    
+    @Test
+    void renew_MissingDueDate_RollsBackTransaction() {
+        Book book = createBook();
+        book.setId(1L);
+        book.setCheckedIn(false);
+        book.setDueDate(null);
+
+        when(sessionFactory.openSession()).thenReturn(session);
+        when(session.beginTransaction()).thenReturn(transaction);
+        when(transaction.isActive()).thenReturn(true);
+        when(borrowableRepository.findById(1L, session)).thenReturn(book);
+
+        assertThrows(
+                IllegalStateException.class,
+                () -> checkoutHandler.renew(1L, user)
+        );
+
+        verify(transaction).rollback();
+        verify(transaction, never()).commit();
+        verifyNoInteractions(recordRepository);
+    }
+    
+    @Test
+    void renew_RecordSaveFails_RollsBackTransaction() {
+        Book book = createBook();
+        book.setId(1L);
+        book.setCheckedIn(false);
+        book.setDueDate(LocalDateTime.of(2026, 12, 18, 0, 0));
+
+        when(sessionFactory.openSession()).thenReturn(session);
+        when(session.beginTransaction()).thenReturn(transaction);
+        when(transaction.isActive()).thenReturn(true);
+        when(borrowableRepository.findById(1L, session)).thenReturn(book);
+        when(borrowableRepository.save(book, session)).thenReturn(book);
+
+        when(recordRepository.save(any(Record.class), eq(session)))
+                .thenThrow(new RuntimeException("Database error"));
+
+        assertThrows(
+                RuntimeException.class,
+                () -> checkoutHandler.renew(1L, user)
+        );
+
+        verify(borrowableRepository).save(book, session);
+        verify(recordRepository).save(any(Record.class), eq(session));
+
+        verify(transaction).rollback();
+        verify(transaction, never()).commit();
+    }
+    
+    @Test
+    void renew_ConsecutiveRenewals_ExtendsExistingDueDate() {
+        Book book = createBook();
+        book.setId(1L);
+        book.setCheckedIn(false);
+
+        LocalDateTime originalDueDate =
+                LocalDateTime.of(2026, 12, 18, 0, 0);
+
+        book.setDueDate(originalDueDate);
+
+        Session secondSession = mock(Session.class);
+        Transaction secondTransaction = mock(Transaction.class);
+
+        when(sessionFactory.openSession())
+                .thenReturn(session, secondSession);
+
+        when(session.beginTransaction())
+                .thenReturn(transaction);
+
+        when(secondSession.beginTransaction())
+                .thenReturn(secondTransaction);
+
+        when(borrowableRepository.findById(1L, session))
+                .thenReturn(book);
+
+        when(borrowableRepository.findById(1L, secondSession))
+                .thenReturn(book);
+
+        when(borrowableRepository.save(book, session))
+                .thenReturn(book);
+
+        when(borrowableRepository.save(book, secondSession))
+                .thenReturn(book);
+
+        when(recordRepository.save(any(Record.class), eq(session)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        when(recordRepository.save(any(Record.class), eq(secondSession)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        Record firstRenewal = checkoutHandler.renew(1L, user);
+
+        Record secondRenewal = checkoutHandler.renew(1L, user);
+
+        assertEquals(
+                originalDueDate.plusWeeks(2),
+                firstRenewal.getDueDate()
+        );
+
+        assertEquals(
+                originalDueDate.plusWeeks(4),
+                secondRenewal.getDueDate()
+        );
+
+        assertEquals(
+                originalDueDate.plusWeeks(4),
+                book.getDueDate()
+        );
+
+        verify(transaction).commit();
+        verify(secondTransaction).commit();
+    }
 }

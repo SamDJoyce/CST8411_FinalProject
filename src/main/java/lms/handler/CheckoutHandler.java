@@ -1,7 +1,5 @@
 package lms.handler;
 
-import java.time.LocalDateTime;
-
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.Transaction;
@@ -14,6 +12,13 @@ import lms.repository.BorrowableRepository;
 import lms.repository.RecordRepository;
 import lms.services.CheckoutService;
 
+
+/**
+ * Implementation class for Checkout Service.
+ * Performs all tasks related to the checkout process.
+ * 
+ * @author Sam Joyce 041175029
+ */
 public class CheckoutHandler implements CheckoutService {
 
 	private final SessionFactory 		sessionFactory;
