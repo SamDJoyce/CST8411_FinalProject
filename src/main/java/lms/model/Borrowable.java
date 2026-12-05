@@ -36,6 +36,8 @@ public abstract class Borrowable implements RecordObservable {
 	@Column(name = "due_date")
 	protected LocalDateTime dueDate;
 	
+	
+	
 	// -------
 	// Constructor
 	// -------
@@ -75,4 +77,10 @@ public abstract class Borrowable implements RecordObservable {
 	public void setDueDate(LocalDateTime dueDate) {
 	    this.dueDate = dueDate;
 	}
+	
+	// -----
+	// Abstract Methods
+	// -----
+	
+	public abstract String getType();
 }

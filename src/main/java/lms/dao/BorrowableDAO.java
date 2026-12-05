@@ -6,6 +6,7 @@ import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.Transaction;
 
+import lms.model.Book;
 import lms.model.Borrowable;
 import lms.repository.BorrowableRepository;
 
@@ -140,6 +141,83 @@ public class BorrowableDAO implements BorrowableRepository {
 
             throw e;
     	}
+	}
+
+
+	@Override
+	public int getCountById(Long id) {
+		// Null check ID
+		if (id == null) {
+            return 0;
+        }
+		
+		Borrowable item = findById(id);
+		
+		// Null check retrieved item.
+		if (item == null) {
+			return 0;
+		}
+		
+		Long count;
+		
+		switch (item.getType()) {
+
+	        case "book":
+	
+	            // Cast the item to Book to retrieve its ISBN
+	            Book book = (Book) item;
+	
+	            try (Session session = sessionFactory.openSession()) {
+	
+	                count = session.createQuery(
+	                        "SELECT COUNT(b) "
+	                      + "FROM Book b "
+	                      + "WHERE b.isbn = :isbn "
+	                      + "AND b.active = true",
+	                        Long.class
+	                )
+	                .setParameter("isbn", book.getIsbn())
+	                .getSingleResult();
+	
+	                return count.intValue();
+	            }
+	
+	        default:
+	            return 0;
+		}
+	}
+
+
+	@Override
+	public int getCountById(Long id, Session session) {
+		// Null check ID
+		if (id == null) {
+            return 0;
+        }
+		
+		return 0;
+	}
+
+
+	@Override
+	public int getCountAvailableById(Long id) {
+		// Null check ID
+		if (id == null) {
+            return 0;
+        }
+		
+		return 0;
+	}
+
+
+	@Override
+	public int getCountAvailableById(Long id, Session session) {
+		// Null check ID
+		if (id == null) {
+            return 0;
+        }
+		
+		return 0;
 	}
 
 }

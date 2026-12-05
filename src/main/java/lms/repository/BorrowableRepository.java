@@ -19,6 +19,14 @@ public interface BorrowableRepository {
 	
 	Borrowable findById(Long id, Session session);
 	
+	int getCountById(Long id);
+	
+	int getCountById(Long id, Session session);
+	
+	int getCountAvailableById(Long Id);
+	
+	int getCountAvailableById(Long Id, Session session);
+	
 	Borrowable save(Borrowable item);
 	
 	Borrowable save(Borrowable item, Session session);

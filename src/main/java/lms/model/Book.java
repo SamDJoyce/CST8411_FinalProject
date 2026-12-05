@@ -16,11 +16,16 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.OrderBy;
 import jakarta.persistence.Transient;
 
+/**
+ * Represents a Borrowable Book item.
+ * Book editions are identifid by ISBN.
+ */
 @Entity
 @DiscriminatorValue("book")
 public class Book extends Borrowable {
 	// Fields
 	
+	// Common identifier for Books
 	@Column
 	private String		isbn;
 	
@@ -32,6 +37,9 @@ public class Book extends Borrowable {
 	
 	@Column
 	private String		publisher;
+	
+	@Transient
+	private static String type = "book";
 	
 	@ElementCollection
 	@CollectionTable(
@@ -125,6 +133,11 @@ public class Book extends Borrowable {
 
 	public void setPublicationYear(int publicationYear) {
 		this.publicationYear = publicationYear;
+	}
+	
+	@Override
+	public String getType() {
+		return type;
 	}
 
 	@Override
