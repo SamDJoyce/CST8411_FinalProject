@@ -29,6 +29,43 @@ public interface BorrowableRepository {
 	List<Book> findAllBooks();
 	
 	/**
+	 * Retrieve all books whose title contains the
+	 * provided string.
+	 * 
+	 * @param title
+	 * @return a list of matching books
+	 */
+	List<Book> findBooksByTitle(String title);
+	
+	
+	/**
+	 * Retrieve all books whose author contains the
+	 * provided string.
+	 * 
+	 * @param author
+	 * @return a list of matching books
+	 */
+	List<Book> findBooksByAuthor(String author);
+	
+	/**
+	 * Retrieve all books whose categories contain
+	 * the provided string.
+	 * 
+	 * @param category
+	 * @return a list of matching books.
+	 */
+	List<Book> findBooksByCategory(String category);
+	
+	/**
+	 * Retrieve all books whose author, title, or
+	 * categories contains the provided string.
+	 * 
+	 * @param keyword
+	 * @return a list of matching books
+	 */
+	List<Book> findBooksByKeyword(String keyword);
+	
+	/**
 	 * Find a specific Book by its unique ID
 	 * 
 	 * @param id

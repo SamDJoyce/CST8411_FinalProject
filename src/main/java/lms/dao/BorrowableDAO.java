@@ -40,18 +40,135 @@ public class BorrowableDAO implements BorrowableRepository {
 		}
 	}
 	
-	// Retrieve all books, including their categories
+	/**
+	 * Retrieve all books, including their categories.
+	 * 
+	 * @return all book objects in the DB
+	 */
 	public List<Book> findAllBooks() {
 
 	    try (Session session = sessionFactory.openSession()) {
 
 	        return session.createQuery(
 	                "SELECT DISTINCT b FROM Book b "
-	                + "LEFT JOIN FETCH b.categories",
+	              + "LEFT JOIN FETCH b.categories",
 	                Book.class
 	        ).getResultList();
 	    }
 	}
+	
+	/**
+	 * Retrieve all books whose title contains the
+	 * provided string.
+	 * 
+	 * @param title
+	 * @return a list of matching books
+	 */
+	@Override
+	public List<Book> findBooksByTitle(String title){
+		
+		String normalizedTitle = title.trim().toLowerCase();
+		
+	    try (Session session = sessionFactory.openSession()) {
+
+	        return session.createQuery(
+	                "SELECT DISTINCT b FROM Book b "
+	              + "LEFT JOIN FETCH b.categories "
+	              + "WHERE b.title like :title "
+	              + "AND b.active = true",
+	                Book.class
+	        )
+	        .setParameter("title", "%" + normalizedTitle + "%")
+	        .getResultList();
+	    }
+	}
+	
+	/**
+	 * Retrieve all books whose author contains the
+	 * provided string.
+	 * 
+	 * @param author
+	 * @return a list of matching books
+	 */
+	@Override
+	public List<Book> findBooksByAuthor(String author){
+		
+		String normalizedAuthor = author.trim().toLowerCase();
+		
+	    try (Session session = sessionFactory.openSession()) {
+
+	        return session.createQuery(
+	                "SELECT DISTINCT b FROM Book b "
+	              + "LEFT JOIN FETCH b.categories "
+	              + "WHERE b.author LIKE :author "
+	              + "AND b.active = true",
+	                Book.class
+	        )
+	        .setParameter("author", "%" + normalizedAuthor + "%")
+	        .getResultList();
+	    }
+	}
+	
+	/**
+	 * Retrieve all books whose categories contain
+	 * the provided string.
+	 * 
+	 * @param category
+	 * @return a list of matching books.
+	 */
+	public List<Book> findBooksByCategory(String category) {
+
+	    String normalizedCategory = category.trim().toLowerCase();
+
+	    try (Session session = sessionFactory.openSession()) {
+
+	        return session.createQuery(
+	                "SELECT DISTINCT b FROM Book b "
+	              + "LEFT JOIN FETCH b.categories "
+	              + "WHERE b.active = true "
+	              + "AND EXISTS ("
+	              + "    SELECT c FROM Book b2 "
+	              + "    JOIN b2.categories c "
+	              + "    WHERE b2.id = b.id "
+	              + "    AND LOWER(c) LIKE :category"
+	              + ")",
+	                Book.class
+	        )
+	        .setParameter("category", "%" + normalizedCategory + "%")
+	        .getResultList();
+
+	    }
+	}
+	
+	/**
+	 * Retrieve all books whose author, title, or
+	 * categories contains the provided string.
+	 * 
+	 * @param keyword
+	 * @return a list of matching books
+	 */
+	public List<Book> findBooksByKeyword(String keyword){
+		
+		String normalizedKeyword = keyword.trim().toLowerCase();
+		
+	    try (Session session = sessionFactory.openSession()) {
+
+	        return session.createQuery(
+	                "SELECT DISTINCT b FROM Book b "
+	              + "LEFT JOIN FETCH b.categories "
+	              + "WHERE (LOWER(b.title) LIKE :keyword "
+	              + "OR LOWER(b.author) LIKE :keyword "
+	              + "OR LOWER(b.isbn) LIKE :keyword "
+	              + "OR LOWER(b.publisher) LIKE :keyword) "
+	              + "AND b.active = true",
+	                Book.class
+	        )
+	        .setParameter("keyword", "%" + normalizedKeyword + "%")
+	        .getResultList();
+	    }
+	}
+	
+
 
 	/**
 	 * Retrieve a single item by ID

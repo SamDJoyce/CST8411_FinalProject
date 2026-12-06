@@ -14,15 +14,25 @@ public class SearchEngine implements SearchService {
     // Constructor
     public SearchEngine() {}
 
-    // Change the active search strategy
+    /**
+     * Set the active search strategy
+     * 
+     * @param strategy
+     */
+    @Override
     public void setStrategy(SearchStrategy strategy) {
         this.strategy = Objects.requireNonNull(strategy);
     }
 
+    /**
+     * Perform the search with the provided query
+     * using the selected strategy.
+     */
     @Override
     public List<Borrowable> search(String query) {
 
-        if (query == null || query.isBlank()) {
+        if (query == null 
+        ||  query.isBlank()) {
             return List.of();
         }
 
