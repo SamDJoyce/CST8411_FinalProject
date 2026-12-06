@@ -23,7 +23,9 @@ public class BookManagementViewModel {
             FXCollections.observableArrayList();
 
     // Constructor
-    public BookManagementViewModel(BookService bookService) {
+    public BookManagementViewModel(
+    		BookService bookService
+    ) {
         this.bookService = bookService;
     }
 
@@ -181,4 +183,6 @@ public class BookManagementViewModel {
 
         return bookService.getBookHistory(bookId);
     }
+    
+
 }

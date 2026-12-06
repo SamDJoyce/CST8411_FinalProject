@@ -1,15 +1,32 @@
 package lms.search;
 
 import java.util.List;
+import java.util.Objects;
 
+import lms.model.Borrowable;
 import lms.services.SearchService;
 
 public class SearchEngine implements SearchService {
 
-	@Override
-	public List<Record> search(String searchTerm) {
-		// TODO Auto-generated method stub
-		return null;
-	}
+    private SearchStrategy strategy;
+    
+
+    // Constructor
+    public SearchEngine() {}
+
+    // Change the active search strategy
+    public void setStrategy(SearchStrategy strategy) {
+        this.strategy = Objects.requireNonNull(strategy);
+    }
+
+    @Override
+    public List<Borrowable> search(String query) {
+
+        if (query == null || query.isBlank()) {
+            return List.of();
+        }
+
+        return strategy.search(query.trim());
+    }
 
 }

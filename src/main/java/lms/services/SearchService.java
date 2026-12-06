@@ -2,6 +2,11 @@ package lms.services;
 
 import java.util.List;
 
+import lms.model.Borrowable;
+
 public interface SearchService {
-	List<Record> search(String searchTerm);
+	
+	List<Borrowable> search(
+			String query
+	);
 }

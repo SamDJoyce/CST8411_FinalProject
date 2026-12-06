@@ -1,9 +1,11 @@
 package lms.search;
 
 import java.util.List;
-import lms.model.Record;
+
+import lms.model.Borrowable;
 
 public interface SearchStrategy {
 
-    List<Record> search(String searchTerm);
+	void setStrategy(SearchStrategy strategy);
+    List<Borrowable> search(String searchTerm);
 }

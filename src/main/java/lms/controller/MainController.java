@@ -16,6 +16,9 @@ import lms.config.HibernateUtil;
 import lms.dao.BorrowableDAO;
 import lms.dao.RecordDAO;
 import lms.handler.BookHandler;
+import lms.handler.CheckoutHandler;
+import lms.services.BookService;
+import lms.services.CheckoutService;
 import lms.viewmodel.BookManagementViewModel;
 
 public class MainController {
@@ -188,12 +191,16 @@ public class MainController {
                     );
 
             // Create the BookHandler.
-            BookHandler bookHandler = new BookHandler(
+            BookService bookHandler = new BookHandler(
                     HibernateUtil.getSessionFactory(),
                     borrowableRepo,
                     recordRepo
             );
-
+//            CheckoutService checkoutHandler = new CheckoutHandler(
+//            		HibernateUtil.getSessionFactory(),
+//            		borrowableRepo,
+//            		recordRepo
+//            );
             // Create and inject the ViewModel.
             BookManagementViewModel viewModel =
                     new BookManagementViewModel(bookHandler);
