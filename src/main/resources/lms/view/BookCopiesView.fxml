@@ -68,12 +68,22 @@
 
             </TableView>
 
-            <HBox alignment="CENTER_RIGHT">
-
-                <Button text="Close"
-                        onAction="#handleClose"/>
-
-            </HBox>
+			<HBox spacing="10"
+			      alignment="CENTER_RIGHT">
+			
+				<Button text="View History"
+	        			onAction="#handleViewHistory"/>
+	        			
+			    <Button text="Edit Edition Details"
+			            onAction="#handleEditBook"/>
+			
+			    <Button text="Remove Selected Copy"
+			            onAction="#handleRemoveCopy"/>
+			
+			    <Button text="Close"
+			            onAction="#handleClose"/>
+			
+			</HBox>
 
         </VBox>
     </center>

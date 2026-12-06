@@ -85,15 +85,18 @@ public class RecordDAO implements RecordRepository {
 
     @Override
     public List<Record> getItemRecords(Borrowable item) {
+
         if (item == null || item.getId() == null) {
             return List.of();
         }
 
         try (Session session = sessionFactory.openSession()) {
+
             return session.createQuery(
-                "FROM Record r "
-              + "WHERE r.item.id = :itemId "
-              + "ORDER BY r.timeStamp ASC",
+                "SELECT r FROM Record r "
+                + "LEFT JOIN FETCH r.user "
+                + "WHERE r.item.id = :itemId "
+                + "ORDER BY r.timeStamp ASC",
                 Record.class
             )
             .setParameter("itemId", item.getId())
@@ -102,16 +105,19 @@ public class RecordDAO implements RecordRepository {
     }
     
     @Override
-    public List<Record> getItemRecords(Long itemId){
-    	if (itemId == null) {
+    public List<Record> getItemRecords(Long itemId) {
+
+        if (itemId == null) {
             return List.of();
         }
 
         try (Session session = sessionFactory.openSession()) {
+
             return session.createQuery(
-                "FROM Record r "
-              + "WHERE r.item.id = :itemId "
-              + "ORDER BY r.timeStamp ASC",
+                "SELECT r FROM Record r "
+                + "LEFT JOIN FETCH r.user "
+                + "WHERE r.item.id = :itemId "
+                + "ORDER BY r.timeStamp ASC",
                 Record.class
             )
             .setParameter("itemId", itemId)

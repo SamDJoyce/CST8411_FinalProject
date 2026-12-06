@@ -39,6 +39,19 @@ public class BorrowableDAO implements BorrowableRepository {
 			return items;
 		}
 	}
+	
+	// Retrieve all books, including their categories
+	public List<Book> findAllBooks() {
+
+	    try (Session session = sessionFactory.openSession()) {
+
+	        return session.createQuery(
+	                "SELECT DISTINCT b FROM Book b "
+	                + "LEFT JOIN FETCH b.categories",
+	                Book.class
+	        ).getResultList();
+	    }
+	}
 
 	/**
 	 * Retrieve a single item by ID

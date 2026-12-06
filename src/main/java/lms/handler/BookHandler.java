@@ -154,17 +154,7 @@ public class BookHandler implements BookService {
 
 	@Override
 	public List<Book> findAllBooks() {
-		List<Borrowable> items = borrowableRepo.findAll();
-		List<Book> books = new ArrayList<>();
-		
-		// Retrieve books from the list of all items
-		for (Borrowable item : items) {
-			if (item instanceof Book book) {
-				books.add(book);
-			}
-		}
-		
-		return books;
+		return borrowableRepo.findAllBooks();
 	}
 
 	@Override

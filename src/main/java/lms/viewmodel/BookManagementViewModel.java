@@ -4,10 +4,10 @@ package lms.viewmodel;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
-
 import lms.config.AppSession;
 import lms.model.Book;
 import lms.model.BookSummary;
@@ -149,5 +149,36 @@ public class BookManagementViewModel {
     
     public List<Book> findCopiesByISBN(String isbn){
     	return bookService.findBooksByIsbn(isbn);
+    }
+    
+ // Update bibliographic information for every copy sharing an ISBN
+    public void updateBooksByISBN(
+            String isbn,
+            String title,
+            String author,
+            String publisher,
+            Set<String> categories,
+            int publicationYear) {
+
+        List<Book> copies = findCopiesByISBN(isbn);
+
+        for (Book book : copies) {
+
+            book.setTitle(title);
+            book.setAuthor(author);
+            book.setPublisher(publisher);
+            book.setCategories(categories);
+            book.setPublicationYear(publicationYear);
+
+            bookService.updateBook(book, AppSession.getCurrentUser());
+        }
+
+        loadInventory();
+    }
+    
+ // Retrieve the history of a physical book copy
+    public List<Record> getBookHistory(Long bookId) {
+
+        return bookService.getBookHistory(bookId);
     }
 }
