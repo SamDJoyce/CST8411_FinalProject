@@ -146,4 +146,8 @@ public class BookManagementViewModel {
     public ObservableList<BookSummary> getBookSummaries() {
         return bookSummaries;
     }
+    
+    public List<Book> findCopiesByISBN(String isbn){
+    	return bookService.findBooksByIsbn(isbn);
+    }
 }

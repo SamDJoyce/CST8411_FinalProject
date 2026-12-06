@@ -137,6 +137,20 @@ public class BookHandler implements BookService {
 		
 		return (Book) item;
 	}
+	
+	@Override
+	public List<Book> findBooksByIsbn(String isbn) {
+		List<Book> allBooks = findAllBooks();
+		List<Book> matchingBooks = new ArrayList<>();
+		
+		for (Book book : allBooks) {
+			if (book.getIsbn().equalsIgnoreCase(isbn)) {
+				matchingBooks.add(book);
+			}
+		}
+		
+		return matchingBooks;
+	}
 
 	@Override
 	public List<Book> findAllBooks() {

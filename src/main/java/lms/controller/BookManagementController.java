@@ -143,6 +143,56 @@ public class BookManagementController {
             e.printStackTrace();
         }
     }
+    
+ // Open the physical copies belonging to the selected ISBN
+    @FXML
+    private void handleViewCopies() {
+
+        BookSummary selectedBook = getSelectedBookSummary();
+
+        if (selectedBook == null) {
+            statusLabel.setText(
+                    "Please select a book from the inventory."
+            );
+
+            return;
+        }
+
+        try {
+
+            FXMLLoader loader = new FXMLLoader(
+                    getClass().getResource(
+                            "/lms/view/BookCopiesView.fxml"
+                    )
+            );
+
+            Parent root = loader.load();
+
+            BookCopiesController controller =
+                    loader.getController();
+
+            controller.setViewModel(
+                    viewModel,
+                    selectedBook.getISBN()
+            );
+
+            Stage stage = new Stage();
+
+            stage.setTitle("Book Copies");
+            stage.setScene(new Scene(root));
+            stage.show();
+
+            statusLabel.setText("");
+
+        } catch (IOException e) {
+
+            statusLabel.setText(
+                    "Unable to open the book copies window."
+            );
+
+            e.printStackTrace();
+        }
+    }
 
     // Retrieve the currently selected ISBN group
     public BookSummary getSelectedBookSummary() {

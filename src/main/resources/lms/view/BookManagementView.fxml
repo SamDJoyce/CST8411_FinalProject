@@ -34,6 +34,9 @@
 
                 <HBox HBox.hgrow="ALWAYS"/>
 
+				<Button text="View Copies"
+				        onAction="#handleViewCopies"/>
+
 			    <Button text="Add Book"
 			            onAction="#handleAddBook"/>
 
