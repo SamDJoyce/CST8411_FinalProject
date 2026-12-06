@@ -16,6 +16,8 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
+import java.util.List;
+
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.Transaction;
@@ -370,9 +372,9 @@ void updateBook_NullUser_ThrowsException() {
 	@Test
 	void findAllBooks_NoBooks_ReturnsEmptyList() {
 	
-	    when(borrowableRepo.findAll()).thenReturn(java.util.List.of());
+	    when(borrowableRepo.findAll()).thenReturn(List.of());
 	
-	    java.util.List<Book> result = bookHandler.findAllBooks();
+	    List<Book> result = bookHandler.findAllBooks();
 	
 	    assertNotNull(result);
 	    assertTrue(result.isEmpty());
@@ -382,23 +384,21 @@ void updateBook_NullUser_ThrowsException() {
 
 	@Test
 	void getBookHistory_Success() {
-	
+
 	    // Arrange
 	    Record record = mock(Record.class);
-	    java.util.List<Record> history = java.util.List.of(record);
-	
-	    when(borrowableRepo.findById(1L)).thenReturn(book);
-	    when(recordRepo.getItemRecords(book)).thenReturn(history);
-	
+	    List<Record> history = List.of(record);
+
+	    when(recordRepo.getItemRecords(1L)).thenReturn(history);
+
 	    // Act
-	    java.util.List<Record> result = bookHandler.getBookHistory(1L);
-	
+	    List<Record> result = bookHandler.getBookHistory(1L);
+
 	    // Assert
 	    assertEquals(1, result.size());
 	    assertSame(record, result.get(0));
-	
-	    verify(borrowableRepo).findById(1L);
-	    verify(recordRepo).getItemRecords(book);
+
+	    verify(recordRepo).getItemRecords(1L);
 	}
 	
 	@Test
@@ -412,47 +412,33 @@ void updateBook_NullUser_ThrowsException() {
 	    verifyNoInteractions(borrowableRepo);
 	    verifyNoInteractions(recordRepo);
 	}
-	
+
+
 	@Test
-	void getBookHistory_BookNotFound_ThrowsException() {
+	void removeBook_Success_CreatesRemovalRecord() {
 	
-	    when(borrowableRepo.findById(1L)).thenReturn(null);
+	    // Arrange
+	    when(borrowableRepo.findById(1L, session)).thenReturn(book);
 	
-	    assertThrows(
-	            IllegalArgumentException.class,
-	            () -> bookHandler.getBookHistory(1L)
-	    );
+	    when(recordRepo.save(any(Record.class), eq(session)))
+	            .thenAnswer(invocation -> invocation.getArgument(0));
 	
-	    verify(borrowableRepo).findById(1L);
-	    verifyNoInteractions(recordRepo);
+	    // Act
+	    Record result = bookHandler.removeBook(1L, user);
+	
+	    // Assert
+	    assertNotNull(result);
+	    assertSame(book, result.getItem());
+	    assertSame(user, result.getUser());
+	    assertEquals(Events.ITEM_REMOVED, result.getEvent());
+	
+	    assertFalse(book.isActive());
+	    verify(borrowableRepo).save(book, session);
+	    verify(recordRepo).save(any(Record.class), eq(session));
+	
+	    verify(transaction).commit();
+	    verify(transaction, never()).rollback();
 	}
-
-
-@Test
-void removeBook_Success_CreatesRemovalRecord() {
-
-    // Arrange
-    when(borrowableRepo.findById(1L, session)).thenReturn(book);
-
-    when(recordRepo.save(any(Record.class), eq(session)))
-            .thenAnswer(invocation -> invocation.getArgument(0));
-
-    // Act
-    Record result = bookHandler.removeBook(1L, user);
-
-    // Assert
-    assertNotNull(result);
-    assertSame(book, result.getItem());
-    assertSame(user, result.getUser());
-    assertEquals(Events.ITEM_REMOVED, result.getEvent());
-
-    assertFalse(book.isActive());
-    verify(borrowableRepo).save(book, session);
-    verify(recordRepo).save(any(Record.class), eq(session));
-
-    verify(transaction).commit();
-    verify(transaction, never()).rollback();
-}
 
 	@Test
 	void removeBook_NullId_ThrowsException() {
@@ -511,7 +497,7 @@ void markBookDamages_Success_CreatesDamageRecord() {
             .thenAnswer(invocation -> invocation.getArgument(0));
 
     // Act
-    Record result = bookHandler.markBookDamages(1L, user);
+    Record result = bookHandler.markBookDamaged(1L, user);
 
     // Assert
     assertNotNull(result);
@@ -533,7 +519,7 @@ void markBookDamages_NullId_ThrowsException() {
 
     assertThrows(
             IllegalArgumentException.class,
-            () -> bookHandler.markBookDamages(null, user)
+            () -> bookHandler.markBookDamaged(null, user)
     );
 
     verifyNoInteractions(sessionFactory);
@@ -546,7 +532,7 @@ void markBookDamages_NullId_ThrowsException() {
 	
 	    assertThrows(
 	            IllegalArgumentException.class,
-	            () -> bookHandler.markBookDamages(1L, null)
+	            () -> bookHandler.markBookDamaged(1L, null)
 	    );
 	
 	    verifyNoInteractions(sessionFactory);
@@ -564,7 +550,7 @@ void markBookDamages_NullId_ThrowsException() {
 	    // Act and Assert
 	    assertThrows(
 	            IllegalArgumentException.class,
-	            () -> bookHandler.markBookDamages(1L, user)
+	            () -> bookHandler.markBookDamaged(1L, user)
 	    );
 	
 	    verify(transaction).rollback();
@@ -619,7 +605,7 @@ void markBookDamages_NullId_ThrowsException() {
 	    // Act and Assert
 	    RuntimeException thrown = assertThrows(
 	            RuntimeException.class,
-	            () -> bookHandler.markBookDamages(1L, user)
+	            () -> bookHandler.markBookDamaged(1L, user)
 	    );
 	
 	    assertSame(exception, thrown);

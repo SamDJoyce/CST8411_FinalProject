@@ -162,20 +162,7 @@ public class BookHandler implements BookService {
 			);
 		}
 		
-		Book book  = findBookById(bookId);
-		
-		// Verify a book was retrieved
-		if (book == null) {
-			throw new IllegalArgumentException(
-					"Book could not be retrieved."
-			);
-		}
-		
-		List<Record> bookRecords 
-						= recordRepo
-						 .getItemRecords(book);
-		
-		return bookRecords;
+		return recordRepo.getItemRecords(bookId);
 	}
 
 	@Override
@@ -235,7 +222,7 @@ public class BookHandler implements BookService {
 	}
 	
 	@Override
-	public Record markBookDamages(Long bookId, User user) {
+	public Record markBookDamaged(Long bookId, User user) {
 		
 		// Null check arguments
 	    if (bookId == null) {

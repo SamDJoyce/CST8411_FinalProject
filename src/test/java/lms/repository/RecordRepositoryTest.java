@@ -360,9 +360,9 @@ class RecordRepositoryTest {
 
     @Test
     void getItemRecords_shouldReturnEmptyListWhenItemIsNull() {
-
+    	Borrowable item = null;
         List<Record> records =
-            recordRepository.getItemRecords(null);
+            recordRepository.getItemRecords(item);
 
         assertNotNull(records);
         assertTrue(records.isEmpty());
@@ -423,9 +423,9 @@ class RecordRepositoryTest {
 
     @Test
     void getUserRecords_shouldReturnEmptyListWhenUserIsNull() {
-
+    	User user = null;
         List<Record> records =
-            recordRepository.getUserRecords(null);
+            recordRepository.getUserRecords(user);
 
         assertNotNull(records);
         assertTrue(records.isEmpty());

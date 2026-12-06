@@ -20,7 +20,7 @@ public interface BookService {
 
     Record removeBook(Long bookId, User user);
     
-    Record markBookDamages(Long bookId, User user);
+    Record markBookDamaged(Long bookId, User user);
     
     Record markBookLost(Long id, User user);
 }

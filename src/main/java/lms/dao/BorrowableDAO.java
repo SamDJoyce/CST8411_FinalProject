@@ -38,7 +38,6 @@ public class BorrowableDAO implements BorrowableRepository {
 					).getResultList();
 			return items;
 		}
-		
 	}
 
 	/**
@@ -177,7 +176,8 @@ public class BorrowableDAO implements BorrowableRepository {
 	@Override
 	public int getCountById(Long id, Session session) {
 
-	    if (id == null || session == null) {
+	    if (id 		== null 
+	    ||  session == null) {
 	        return 0;
 	    }
 
@@ -229,7 +229,8 @@ public class BorrowableDAO implements BorrowableRepository {
 	@Override
 	public int getCountAvailableById(Long id, Session session) {
 
-	    if (id == null || session == null) {
+	    if (id 		== null 
+	    ||  session == null) {
 	        return 0;
 	    }
 

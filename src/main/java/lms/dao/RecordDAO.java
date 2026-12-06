@@ -100,7 +100,25 @@ public class RecordDAO implements RecordRepository {
             .getResultList();
         }
     }
+    
+    @Override
+    public List<Record> getItemRecords(Long itemId){
+    	if (itemId == null) {
+            return List.of();
+        }
 
+        try (Session session = sessionFactory.openSession()) {
+            return session.createQuery(
+                "FROM Record r "
+              + "WHERE r.item.id = :itemId "
+              + "ORDER BY r.timeStamp ASC",
+                Record.class
+            )
+            .setParameter("itemId", itemId)
+            .getResultList();
+        }
+    }
+ 
     @Override
     public List<Record> getUserRecords(User user) {
         if (user == null || user.getUserId() == null) {
@@ -115,6 +133,24 @@ public class RecordDAO implements RecordRepository {
                 Record.class
             )
             .setParameter("userId", user.getUserId())
+            .getResultList();
+        }
+    }
+    
+    @Override
+    public List<Record> getUserRecords(Long userId) {
+        if (userId ==null) {
+            return List.of();
+        }
+
+        try (Session session = sessionFactory.openSession()) {
+            return session.createQuery(
+                "FROM Record r "
+              + "WHERE r.user.userId = :userId "
+              + "ORDER BY r.timeStamp ASC",
+                Record.class
+            )
+            .setParameter("userId", userId)
             .getResultList();
         }
     }

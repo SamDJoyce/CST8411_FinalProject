@@ -52,17 +52,32 @@ public interface RecordRepository {
 	
 	/**
 	 * Retrieve all Records for a given Borrowable item
-	 * @param itemID
+	 * @param item object
 	 * @return
 	 */
 	List<Record> getItemRecords(Borrowable item);
 	
 	/**
+	 * Retrieve all Records for a given Borrowable item
+	 * @param itemID
+	 * @return
+	 */
+	List<Record> getItemRecords(Long itemId);
+	
+	/**
 	 * Retrieve all Records for a given User
-	 * @param userID
+	 * @param user object
 	 * @return
 	 */
 	List<Record> getUserRecords(User user);
+	
+	
+	/**
+	 * Retrieve all Records for a given UserID
+	 * @param userID
+	 * @return All records associated with the provided ID.
+	 */
+	List<Record> getUserRecords(Long userId);
 	
 	/**
 	 * Get records for all books a user has

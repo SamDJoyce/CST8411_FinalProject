@@ -311,7 +311,7 @@ public class BookHandlerIntegrationTest {
 	void markBookDamages_PersistsDamageRecord() {
 	
 	    // Act
-	    Record damageRecord = bookHandler.markBookDamages(book.getId(), user);
+	    Record damageRecord = bookHandler.markBookDamaged(book.getId(), user);
 	
 	    // Assert: book remains active
 	    try (Session session = sessionFactory.openSession()) {
