@@ -31,6 +31,10 @@
 
             <HBox HBox.hgrow="ALWAYS"/>
 
+			<Button fx:id="bookInventoryButton"
+			        text="Book Inventory"
+			        onAction="#handleBookInventory"
+			        disable="true"/>
             <Button fx:id="profileButton"
                     text="My Profile"
                     onAction="#handleProfile"
