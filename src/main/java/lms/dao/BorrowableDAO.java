@@ -10,6 +10,14 @@ import lms.model.Book;
 import lms.model.Borrowable;
 import lms.repository.BorrowableRepository;
 
+/**
+ * Provides CRUD methods related to <b>Borrowable </b>
+ * items and subclasses.
+ * 
+ * Implementing class for <b>BorrowableRepository</b>
+ * 
+ * @author Sam Joyce 041175029
+ */
 public class BorrowableDAO implements BorrowableRepository {
 
 	private final SessionFactory sessionFactory;
@@ -99,7 +107,7 @@ public class BorrowableDAO implements BorrowableRepository {
 	        return session.createQuery(
 	                "SELECT DISTINCT b FROM Book b "
 	              + "LEFT JOIN FETCH b.categories "
-	              + "WHERE b.title like :title "
+	              + "WHERE LOWER(b.title) like :title "
 	              + "AND b.active = true",
 	                Book.class
 	        )
@@ -125,7 +133,7 @@ public class BorrowableDAO implements BorrowableRepository {
 	        return session.createQuery(
 	                "SELECT DISTINCT b FROM Book b "
 	              + "LEFT JOIN FETCH b.categories "
-	              + "WHERE b.author LIKE :author "
+	              + "WHERE LOWER(b.author) LIKE :author "
 	              + "AND b.active = true",
 	                Book.class
 	        )
@@ -166,8 +174,9 @@ public class BorrowableDAO implements BorrowableRepository {
 	}
 	
 	/**
-	 * Retrieve all books whose author, title, or
-	 * categories contains the provided string.
+	 * Retrieve all books whose author, title,
+	 * categories, or publisher contains the 
+	 * provided string.
 	 * 
 	 * @param keyword
 	 * @return a list of matching books

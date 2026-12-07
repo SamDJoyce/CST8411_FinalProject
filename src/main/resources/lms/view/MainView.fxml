@@ -3,16 +3,14 @@
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
-<?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.HBox?>
-<?import javafx.scene.layout.VBox?>
 
 <BorderPane xmlns="http://javafx.com/javafx/21"
             xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="lms.controller.MainController"
-            prefWidth="1000"
-            prefHeight="650">
+            prefWidth="1100"
+            prefHeight="700">
 
     <!-- Top Navigation Bar -->
     <top>
@@ -31,18 +29,9 @@
 
             <HBox HBox.hgrow="ALWAYS"/>
 
-			<Button fx:id="bookInventoryButton"
-			        text="Book Inventory"
-			        onAction="#handleBookInventory"
-			        disable="true"/>
-            <Button fx:id="profileButton"
-                    text="My Profile"
-                    onAction="#handleProfile"
-                    disable="true"/>
-
-            <Button fx:id="savedBooksButton"
-                    text="Saved Books"
-                    onAction="#handleSavedBooks"
+            <Button fx:id="bookInventoryButton"
+                    text="Book Inventory"
+                    onAction="#handleBookInventory"
                     disable="true"/>
 
             <Button fx:id="loginLogoutButton"
@@ -52,45 +41,24 @@
         </HBox>
     </top>
 
-    <!-- Main Search Area -->
+    <!-- Catalogue Search View -->
     <center>
-        <VBox alignment="CENTER"
-              spacing="20"
-              maxWidth="650">
+        <fx:include fx:id="searchView"
+                    source="SearchView.fxml"/>
+    </center>
+
+    <!-- Application Status -->
+    <bottom>
+        <Label fx:id="statusLabel"
+               text=""
+               wrapText="true"
+               style="-fx-text-fill: #666666;">
 
             <padding>
-                <Insets top="40" right="30" bottom="40" left="30"/>
+                <Insets top="8" right="25" bottom="8" left="25"/>
             </padding>
 
-            <Label text="Find Your Next Book"
-                   style="-fx-font-size: 30px;
-                          -fx-font-weight: bold;"/>
-
-            <Label text="Search the library catalogue by title, author, or keyword."
-                   style="-fx-font-size: 14px;
-                          -fx-text-fill: #666666;"/>
-
-            <HBox alignment="CENTER"
-                  spacing="10"
-                  maxWidth="600">
-
-                <TextField fx:id="searchField"
-                           promptText="Enter a book title, author, or keyword..."
-                           HBox.hgrow="ALWAYS"
-                           onAction="#handleSearch"/>
-
-                <Button text="Search"
-                        onAction="#handleSearch"
-                        defaultButton="true"/>
-
-            </HBox>
-
-            <Label fx:id="statusLabel"
-                   text=""
-                   wrapText="true"
-                   style="-fx-text-fill: #666666;"/>
-
-        </VBox>
-    </center>
+        </Label>
+    </bottom>
 
 </BorderPane>

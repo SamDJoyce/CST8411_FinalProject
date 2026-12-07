@@ -36,7 +36,8 @@ public class SearchEngine implements SearchService {
     public List<Borrowable> search(String query) {
 
         if (query == null 
-        ||  query.isBlank()) {
+        ||  query.isBlank()
+        ||  strategy == null) {
             return List.of();
         }
 

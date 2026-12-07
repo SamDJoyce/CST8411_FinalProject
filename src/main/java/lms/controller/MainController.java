@@ -2,6 +2,7 @@
 package lms.controller;
 
 import java.io.IOException;
+import java.util.Map;
 
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -9,41 +10,90 @@ import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
-import javafx.scene.control.TextField;
 import javafx.stage.Stage;
 import lms.config.AppSession;
 import lms.config.HibernateUtil;
 import lms.dao.BorrowableDAO;
 import lms.dao.RecordDAO;
 import lms.handler.BookHandler;
-import lms.handler.CheckoutHandler;
+import lms.search.AuthorSearchStrategy;
+import lms.search.CategorySearchStrategy;
+import lms.search.IsbnSearchStrategy;
+import lms.search.KeywordSearchStrategy;
+import lms.search.SearchEngine;
+import lms.search.SearchStrategy;
+import lms.search.TitleSearchStrategy;
 import lms.services.BookService;
-import lms.services.CheckoutService;
+import lms.services.SearchService;
 import lms.viewmodel.BookManagementViewModel;
+import lms.viewmodel.SearchViewModel;
 
 public class MainController {
-
-    @FXML
-    private Button profileButton;
-
-    @FXML
-    private Button savedBooksButton;
 
     @FXML
     private Button loginLogoutButton;
 
     @FXML
-    private TextField searchField;
-
-    @FXML
     private Label statusLabel;
-    
+
     @FXML
     private Button bookInventoryButton;
 
+    // Controller for the included catalogue search view.
+    @FXML
+    private SearchController searchViewController;
+
     @FXML
     public void initialize() {
+
+        initializeSearch();
+
         updateNavigation();
+    }
+
+    /**
+     * Construct and inject the search dependencies.
+     */
+    private void initializeSearch() {
+
+        // Create the database repository.
+        BorrowableDAO borrowableRepo =
+                new BorrowableDAO(
+                        HibernateUtil.getSessionFactory()
+                );
+
+        // Create the search engine.
+        SearchService searchService = new SearchEngine();
+
+        // Create the search ViewModel.
+        SearchViewModel searchViewModel =
+                new SearchViewModel(searchService);
+
+        // Create the available search strategies.
+        Map<String, SearchStrategy> searchStrategies =
+                Map.of(
+                        "Keyword",
+                        new KeywordSearchStrategy(borrowableRepo),
+
+                        "Title",
+                        new TitleSearchStrategy(borrowableRepo),
+
+                        "Author",
+                        new AuthorSearchStrategy(borrowableRepo),
+
+                        "ISBN",
+                        new IsbnSearchStrategy(borrowableRepo),
+
+                        "Category",
+                        new CategorySearchStrategy(borrowableRepo)
+                );
+
+        // Inject the dependencies into SearchController.
+        searchViewController.setViewModel(searchViewModel);
+
+        searchViewController.setSearchStrategies(
+                searchStrategies
+        );
     }
 
     private void updateNavigation() {
@@ -54,10 +104,6 @@ public class MainController {
         loginLogoutButton.setText(
                 loggedIn ? "Logout" : "Login"
         );
-
-        // Enable account-related navigation for authenticated users.
-        profileButton.setDisable(!loggedIn);
-        savedBooksButton.setDisable(!loggedIn);
 
         // Only employees and administrators can manage inventory.
         boolean canModify = loggedIn
@@ -85,37 +131,6 @@ public class MainController {
         }
     }
 
-    @FXML
-    private void handleProfile() {
-
-        statusLabel.setText(
-                "The user profile page has not been implemented yet."
-        );
-    }
-
-    @FXML
-    private void handleSavedBooks() {
-
-        statusLabel.setText(
-                "The saved books page has not been implemented yet."
-        );
-    }
-
-    @FXML
-    private void handleSearch() {
-
-        String searchTerm = searchField.getText();
-
-        if (searchTerm == null || searchTerm.isBlank()) {
-            statusLabel.setText("Please enter a search term.");
-            return;
-        }
-
-        statusLabel.setText(
-                "Catalogue searching will be implemented next."
-        );
-    }
-
     private void openLoginView() {
 
         try {
@@ -131,7 +146,7 @@ public class MainController {
             controller.setViewModel(
                     new lms.viewmodel.LoginViewModel(
                             new lms.dao.UserDAO(
-                                    lms.config.HibernateUtil.getSessionFactory()
+                                    HibernateUtil.getSessionFactory()
                             )
                     )
             );
@@ -149,7 +164,7 @@ public class MainController {
             e.printStackTrace();
         }
     }
-    
+
     @FXML
     private void handleBookInventory() {
 
@@ -196,11 +211,7 @@ public class MainController {
                     borrowableRepo,
                     recordRepo
             );
-//            CheckoutService checkoutHandler = new CheckoutHandler(
-//            		HibernateUtil.getSessionFactory(),
-//            		borrowableRepo,
-//            		recordRepo
-//            );
+
             // Create and inject the ViewModel.
             BookManagementViewModel viewModel =
                     new BookManagementViewModel(bookHandler);
