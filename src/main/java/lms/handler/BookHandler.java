@@ -16,6 +16,14 @@ import lms.model.Record;
 import lms.model.User;
 import lms.services.BookService;
 
+/**
+ * Performs Book related tasks like checking in/out
+ * and adding/removing books.
+ * 
+ * Implementing class for BookService interface
+ * 
+ * @author Sam Joyce 041175029
+ */
 public class BookHandler implements BookService {
 
     private final SessionFactory sessionFactory;
@@ -23,9 +31,9 @@ public class BookHandler implements BookService {
     private final RecordDAO recordRepo;
 
     public BookHandler(
-            SessionFactory       sessionFactory,
-            BorrowableDAO borrowableRepo,
-            RecordDAO     recordRepo) {
+            SessionFactory sessionFactory,
+            BorrowableDAO  borrowableRepo,
+            RecordDAO      recordRepo) {
 
         this.sessionFactory = sessionFactory;
         this.borrowableRepo = borrowableRepo;
@@ -37,11 +45,15 @@ public class BookHandler implements BookService {
         
     	// Null check arguments
     	if (book == null) {
-            throw new IllegalArgumentException("Book cannot be null.");
+            throw new IllegalArgumentException(
+            		"Book cannot be null."
+            );
         }
         
         if (user == null) {
-            throw new IllegalArgumentException("User cannot be null.");
+            throw new IllegalArgumentException(
+            		"User cannot be null."
+            );
         }
 
         

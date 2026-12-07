@@ -11,11 +11,13 @@ import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.stage.Stage;
+import lms.checkout.CheckoutBasket;
 import lms.config.AppSession;
 import lms.config.HibernateUtil;
 import lms.dao.BorrowableDAO;
 import lms.dao.RecordDAO;
 import lms.handler.BookHandler;
+import lms.handler.CheckoutHandler;
 import lms.search.AuthorSearchStrategy;
 import lms.search.CategorySearchStrategy;
 import lms.search.IsbnSearchStrategy;
@@ -24,8 +26,10 @@ import lms.search.SearchEngine;
 import lms.search.SearchStrategy;
 import lms.search.TitleSearchStrategy;
 import lms.services.BookService;
+import lms.services.CheckoutService;
 import lms.services.SearchService;
 import lms.viewmodel.BookManagementViewModel;
+import lms.viewmodel.CheckoutViewModel;
 import lms.viewmodel.SearchViewModel;
 
 public class MainController {
@@ -39,6 +43,15 @@ public class MainController {
     @FXML
     private Button bookInventoryButton;
 
+    @FXML
+    private Button basketButton;
+
+    @FXML
+    private Label basketCountLabel;
+
+    // Shared basket for the current application session.
+    private CheckoutBasket checkoutBasket;
+    
     // Controller for the included catalogue search view.
     @FXML
     private SearchController searchViewController;
@@ -46,7 +59,14 @@ public class MainController {
     @FXML
     public void initialize() {
 
-        initializeSearch();
+        BorrowableDAO borrowableRepo =
+                new BorrowableDAO(
+                        HibernateUtil.getSessionFactory()
+                );
+
+        checkoutBasket = CheckoutBasket.create(borrowableRepo);
+    	
+        initializeSearch(borrowableRepo);
 
         updateNavigation();
     }
@@ -54,13 +74,7 @@ public class MainController {
     /**
      * Construct and inject the search dependencies.
      */
-    private void initializeSearch() {
-
-        // Create the database repository.
-        BorrowableDAO borrowableRepo =
-                new BorrowableDAO(
-                        HibernateUtil.getSessionFactory()
-                );
+    private void initializeSearch(BorrowableDAO borrowableRepo) {
 
         // Create the search engine.
         SearchService searchService = new SearchEngine();
@@ -94,6 +108,9 @@ public class MainController {
         searchViewController.setSearchStrategies(
                 searchStrategies
         );
+
+        searchViewController.setCheckoutBasket(checkoutBasket);
+        searchViewController.setBasketChanged(this::updateBasketCount);
     }
 
     private void updateNavigation() {
@@ -110,25 +127,31 @@ public class MainController {
                 && AppSession.getCurrentUser().canModify();
 
         bookInventoryButton.setDisable(!canModify);
+
+        // Basket is available to logged-in users.
+        basketButton.setDisable(!loggedIn);
+
+        updateBasketCount();
     }
 
     @FXML
     private void handleLoginLogout() {
 
-        if (AppSession.isLoggedIn()) {
+    	if (AppSession.isLoggedIn()) {
 
-            // End the current user session.
-            AppSession.logout();
+    	    // End the current user session.
+    	    AppSession.logout();
 
-            updateNavigation();
+    	    // Clear the previous user's basket.
+    	    checkoutBasket.emptyBasket();
 
-            statusLabel.setText("You have been logged out.");
+    	    updateNavigation();
 
-        } else {
+    	    statusLabel.setText("You have been logged out.");
 
-            // Open the login screen.
-            openLoginView();
-        }
+    	} else {
+    	    openLoginView();
+    	}
     }
 
     private void openLoginView() {
@@ -241,5 +264,95 @@ public class MainController {
 
             e.printStackTrace();
         }
+    }
+    
+    @FXML
+    private void handleBasket() {
+
+        if (!AppSession.isLoggedIn()) {
+
+            statusLabel.setText(
+                    "Please log in to view your basket."
+            );
+
+            return;
+        }
+
+        try {
+
+            FXMLLoader loader = new FXMLLoader(
+                    getClass().getResource(
+                            "/lms/view/CheckoutView.fxml"
+                    )
+            );
+
+            Parent root = loader.load();
+
+            CheckoutController controller =
+                    loader.getController();
+
+            // Create the checkout backend dependencies.
+            BorrowableDAO borrowableRepo =
+                    new BorrowableDAO(
+                            HibernateUtil.getSessionFactory()
+                    );
+
+            RecordDAO recordRepo =
+                    new RecordDAO(
+                            HibernateUtil.getSessionFactory()
+                    );
+
+            CheckoutService checkoutService =
+                    new CheckoutHandler(
+                            HibernateUtil.getSessionFactory(),
+                            borrowableRepo,
+                            recordRepo
+                    );
+
+            // Create and inject the ViewModel.
+            CheckoutViewModel viewModel =
+                    new CheckoutViewModel(
+                            checkoutBasket,
+                            checkoutService
+                    );
+
+            controller.setViewModel(viewModel);
+
+            // Preserve the catalogue scene for the Back button.
+            Stage stage = (Stage) basketButton
+                    .getScene()
+                    .getWindow();
+
+            controller.setReturnScene(stage.getScene());
+
+            // Keep the navigation count synchronized.
+            controller.setBasketChanged(this::updateBasketCount);
+
+            stage.setScene(new Scene(root));
+            stage.setTitle("Checkout Basket");
+
+        } catch (IOException e) {
+
+            statusLabel.setText(
+                    "Unable to open the checkout screen."
+            );
+
+            e.printStackTrace();
+
+        } catch (RuntimeException e) {
+
+            statusLabel.setText(
+                    "Unable to initialize checkout."
+            );
+
+            e.printStackTrace();
+        }
+    }
+    
+    private void updateBasketCount() {
+
+        basketCountLabel.setText(
+                String.valueOf(checkoutBasket.getCountInBasket())
+        );
     }
 }

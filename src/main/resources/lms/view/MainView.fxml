@@ -34,6 +34,17 @@
                     onAction="#handleBookInventory"
                     disable="true"/>
 
+			<Button fx:id="basketButton"
+			        text="Basket"
+			        onAction="#handleBasket"
+			        disable="true"/>
+			
+			<Label fx:id="basketCountLabel"
+			       text="0"
+			       style="-fx-text-fill: white;
+			              -fx-font-size: 14px;
+			              -fx-font-weight: bold;"/>
+
             <Button fx:id="loginLogoutButton"
                     text="Login"
                     onAction="#handleLoginLogout"/>

@@ -12,6 +12,8 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import lms.checkout.CheckoutBasket;
+import lms.config.AppSession;
 import lms.model.BookSummary;
 import lms.search.SearchStrategy;
 import lms.viewmodel.SearchViewModel;
@@ -51,6 +53,10 @@ public class SearchController {
     private Label statusLabel;
 
     private SearchViewModel viewModel;
+    
+    private CheckoutBasket checkoutBasket;
+    
+    private Runnable basketChanged;
 
     private Map<String, SearchStrategy> searchStrategies;
 
@@ -116,6 +122,16 @@ public class SearchController {
                 viewModel.getSearchResults()
         );
     }
+    
+    /**
+     * Inject the user's checkout basket.
+     *
+     * @param checkoutBasket shared checkout basket
+     */
+    public void setCheckoutBasket(CheckoutBasket checkoutBasket) {
+
+        this.checkoutBasket = checkoutBasket;
+    }
 
     /**
      * Inject the available search strategies.
@@ -128,6 +144,10 @@ public class SearchController {
         this.searchStrategies = Map.copyOf(searchStrategies);
     }
 
+    public void setBasketChanged(Runnable basketChanged) {
+        this.basketChanged = basketChanged;
+    }
+    
     /**
      * Execute a search.
      */
@@ -219,6 +239,69 @@ public class SearchController {
         }
 
         statusLabel.setText("");
+    }
+    
+    /**
+     * Add the first available physical copy of the
+     * selected edition to the checkout basket.
+     */
+    @FXML
+    private void handleAddToBasket() {
+
+        // Verify that a user is logged in.
+        if (!AppSession.isLoggedIn()) {
+
+            statusLabel.setText(
+                    "Please log in before adding books to your basket."
+            );
+
+            return;
+        }
+
+        // Verify basket initialization.
+        if (checkoutBasket == null) {
+
+            statusLabel.setText(
+                    "The checkout basket has not been initialized."
+            );
+
+            return;
+        }
+
+        // Retrieve the selected edition.
+        BookSummary selectedBook = getSelectedBook();
+
+        if (selectedBook == null) {
+
+            statusLabel.setText(
+                    "Please select a book from the search results."
+            );
+
+            return;
+        }
+
+        // Attempt to add an available physical copy.
+        boolean added = checkoutBasket.addToBasket(
+                selectedBook.getISBN()
+        );
+
+        if (added) {
+
+            statusLabel.setText(
+                    selectedBook.getTitle()
+                    + " was added to your basket."
+            );
+            
+            if (basketChanged != null) {
+            	basketChanged.run();
+            }
+
+        } else {
+
+            statusLabel.setText(
+                    "No additional available copies of this book were found."
+            );
+        }
     }
 
     /**

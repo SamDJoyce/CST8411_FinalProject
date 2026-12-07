@@ -5,6 +5,7 @@ import org.junit.platform.suite.api.Suite;
 
 @Suite
 @SelectPackages({
+	"lms.checkout",
 	"lms.handler",
 	"lms.model",
     "lms.repository",

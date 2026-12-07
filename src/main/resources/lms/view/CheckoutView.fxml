@@ -1,1 +1,69 @@
 <?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="lms.controller.CheckoutController"
+            prefWidth="1000"
+            prefHeight="600">
+
+    <center>
+        <VBox spacing="15">
+            <padding>
+                <Insets top="25" right="30"
+                        bottom="25" left="30"/>
+            </padding>
+
+            <Label text="Your Checkout Basket"
+                   style="-fx-font-size: 24px;
+                          -fx-font-weight: bold;"/>
+
+            <Label text="Review the books you have selected."/>
+
+            <TableView fx:id="basketTable"
+                       VBox.vgrow="ALWAYS">
+
+                <columns>
+                    <TableColumn fx:id="isbnColumn"
+                                 text="ISBN"
+                                 prefWidth="180"/>
+
+                    <TableColumn fx:id="titleColumn"
+                                 text="Title"
+                                 prefWidth="350"/>
+
+                    <TableColumn fx:id="authorColumn"
+                                 text="Author"
+                                 prefWidth="250"/>
+                </columns>
+            </TableView>
+
+            <Label fx:id="statusLabel"
+                   wrapText="true"
+                   style="-fx-text-fill: #666666;"/>
+
+            <HBox alignment="CENTER_RIGHT" spacing="10">
+
+                <Button text="Back to Catalogue"
+                        onAction="#handleBack"/>
+
+                <Button text="Remove Selected"
+                        onAction="#handleRemove"/>
+
+                <Button fx:id="checkoutButton"
+				        text="Checkout"
+				        onAction="#handleCheckout"
+				        defaultButton="true"/>
+
+            </HBox>
+        </VBox>
+    </center>
+</BorderPane>

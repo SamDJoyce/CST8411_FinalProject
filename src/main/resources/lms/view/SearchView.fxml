@@ -79,6 +79,11 @@
                 </columns>
 
             </TableView>
+            
+            <HBox alignment="CENTER_RIGHT" spacing="10">
+			    <Button text="Add to Basket"
+			            onAction="#handleAddToBasket"/>
+			</HBox>
 
             <Label fx:id="statusLabel"
                    text=""
