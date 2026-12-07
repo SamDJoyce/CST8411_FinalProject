@@ -29,6 +29,15 @@ public interface BorrowableRepository {
 	List<Book> findAllBooks();
 	
 	/**
+	 * Retrieve all books whose ISBN contains the
+	 * provided string.
+	 * 
+	 * @param isbn
+	 * @return a list of matching books
+	 */
+	List<Book> findBooksByIsbn(String isbn);
+	
+	/**
 	 * Retrieve all books whose title contains the
 	 * provided string.
 	 * 

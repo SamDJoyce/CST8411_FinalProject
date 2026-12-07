@@ -5,6 +5,10 @@ import java.util.List;
 import lms.model.Borrowable;
 import lms.repository.BorrowableRepository;
 
+/**
+ * Searches the DB comparing the provided keyword
+ * against the book's <b>Author</b>
+ */
 public class AuthorSearchStrategy implements SearchStrategy {
 
 	private final BorrowableRepository borrowableRepo;

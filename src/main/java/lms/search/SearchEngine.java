@@ -14,6 +14,10 @@ public class SearchEngine implements SearchService {
     // Constructor
     public SearchEngine() {}
 
+    public SearchEngine(SearchStrategy strategy) {
+    	this.strategy = strategy;
+    }
+    
     /**
      * Set the active search strategy
      * 

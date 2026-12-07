@@ -1,7 +1,6 @@
 
 package lms.handler;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import org.hibernate.Session;
@@ -140,16 +139,8 @@ public class BookHandler implements BookService {
 	
 	@Override
 	public List<Book> findBooksByIsbn(String isbn) {
-		List<Book> allBooks = findAllBooks();
-		List<Book> matchingBooks = new ArrayList<>();
 		
-		for (Book book : allBooks) {
-			if (book.getIsbn().equalsIgnoreCase(isbn)) {
-				matchingBooks.add(book);
-			}
-		}
-		
-		return matchingBooks;
+		return borrowableRepo.findBooksByIsbn(isbn);
 	}
 
 	@Override

@@ -351,35 +351,37 @@ void updateBook_NullUser_ThrowsException() {
 
 
 	@Test
-	void findAllBooks_ReturnsOnlyBooks() {
-	
+	void findAllBooks_ReturnsBooks() {
+
 	    // Arrange
-	    Borrowable otherItem = mock(Borrowable.class);
-	
-	    when(borrowableRepo.findAll())
-	            .thenReturn(java.util.List.of(book, otherItem));
-	
+	    when(borrowableRepo.findAllBooks())
+	            .thenReturn(List.of(book));
+
 	    // Act
-	    java.util.List<Book> result = bookHandler.findAllBooks();
-	
+	    List<Book> result = bookHandler.findAllBooks();
+
 	    // Assert
 	    assertEquals(1, result.size());
 	    assertSame(book, result.get(0));
-	
-	    verify(borrowableRepo).findAll();
+
+	    verify(borrowableRepo).findAllBooks();
 	}
 	
 	@Test
 	void findAllBooks_NoBooks_ReturnsEmptyList() {
-	
-	    when(borrowableRepo.findAll()).thenReturn(List.of());
-	
+
+	    // Arrange
+	    when(borrowableRepo.findAllBooks())
+	            .thenReturn(List.of());
+
+	    // Act
 	    List<Book> result = bookHandler.findAllBooks();
-	
+
+	    // Assert
 	    assertNotNull(result);
 	    assertTrue(result.isEmpty());
-	
-	    verify(borrowableRepo).findAll();
+
+	    verify(borrowableRepo).findAllBooks();
 	}
 
 	@Test

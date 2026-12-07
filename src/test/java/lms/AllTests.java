@@ -5,10 +5,11 @@ import org.junit.platform.suite.api.Suite;
 
 @Suite
 @SelectPackages({
-    "lms.model",
+	"lms.handler",
+	"lms.model",
     "lms.repository",
-    "lms.viewmodel",
-    "lms.handler"
+    "lms.search",
+    "lms.viewmodel"
 })
 public class AllTests {
 

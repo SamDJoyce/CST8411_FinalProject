@@ -58,6 +58,31 @@ public class BorrowableDAO implements BorrowableRepository {
 	}
 	
 	/**
+	 * Retrieve all books whose ISBN contains the
+	 * provided string.
+	 * 
+	 * @param isbn
+	 * @return a list of matching books
+	 */
+	public List<Book> findBooksByIsbn(String isbn){
+		
+		String normalizedIsbn = isbn.trim().toLowerCase();
+		
+	    try (Session session = sessionFactory.openSession()) {
+
+	        return session.createQuery(
+	                "SELECT DISTINCT b FROM Book b "
+	              + "LEFT JOIN FETCH b.categories "
+	              + "WHERE b.isbn like :isbn "
+	              + "AND b.active = true",
+	                Book.class
+	        )
+	        .setParameter("isbn", "%" + normalizedIsbn + "%")
+	        .getResultList();
+	    }
+	}
+	
+	/**
 	 * Retrieve all books whose title contains the
 	 * provided string.
 	 * 
