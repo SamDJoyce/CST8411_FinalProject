@@ -169,15 +169,23 @@ public class RecordDAO implements RecordRepository {
 
         try (Session session = sessionFactory.openSession()) {
             return session.createQuery(
-                "FROM Record r "
+                "SELECT r FROM Record r "
+              + "JOIN FETCH r.item "
+              + "LEFT JOIN FETCH r.user "
               + "WHERE r.user.userId = :userId "
-              + "AND r.event = :event "
+              + "AND r.event IN (:checkoutEvent, :renewedEvent) "
               + "AND r.item.checkedIn = false "
-              + "ORDER BY r.timeStamp ASC",
+              + "AND r.recordId = ("
+              + "    SELECT MAX(latest.recordId) "
+              + "    FROM Record latest "
+              + "    WHERE latest.item.id = r.item.id"
+              + ") "
+              + "ORDER BY r.dueDate ASC",
                 Record.class
             )
             .setParameter("userId", userId)
-            .setParameter("event", Events.CHECKED_OUT)
+            .setParameter("checkoutEvent", Events.CHECKED_OUT)
+            .setParameter("renewedEvent", Events.RENEWED)
             .getResultList();
         }
     }

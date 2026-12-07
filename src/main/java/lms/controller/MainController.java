@@ -30,6 +30,7 @@ import lms.services.CheckoutService;
 import lms.services.SearchService;
 import lms.viewmodel.BookManagementViewModel;
 import lms.viewmodel.CheckoutViewModel;
+import lms.viewmodel.MyBooksViewModel;
 import lms.viewmodel.SearchViewModel;
 
 public class MainController {
@@ -43,6 +44,9 @@ public class MainController {
     @FXML
     private Button bookInventoryButton;
 
+    @FXML
+    private Button myBooksButton;
+    
     @FXML
     private Button basketButton;
 
@@ -130,6 +134,7 @@ public class MainController {
 
         // Basket is available to logged-in users.
         basketButton.setDisable(!loggedIn);
+        myBooksButton.setDisable(!loggedIn);
 
         updateBasketCount();
     }
@@ -343,6 +348,90 @@ public class MainController {
 
             statusLabel.setText(
                     "Unable to initialize checkout."
+            );
+
+            e.printStackTrace();
+        }
+    }
+    
+    @FXML
+    private void handleMyBooks() {
+
+        if (!AppSession.isLoggedIn()) {
+
+            statusLabel.setText(
+                    "Please log in to view your borrowed books."
+            );
+
+            return;
+        }
+
+        try {
+
+            // Load the My Books view.
+            FXMLLoader loader = new FXMLLoader(
+                    getClass().getResource(
+                            "/lms/view/MyBooksView.fxml"
+                    )
+            );
+
+            Parent root = loader.load();
+
+            // Retrieve the controller.
+            MyBooksController controller =
+                    loader.getController();
+
+            // Create the required repositories.
+            BorrowableDAO borrowableRepo =
+                    new BorrowableDAO(
+                            HibernateUtil.getSessionFactory()
+                    );
+
+            RecordDAO recordRepo =
+                    new RecordDAO(
+                            HibernateUtil.getSessionFactory()
+                    );
+
+            // Create the checkout service.
+            CheckoutService checkoutService =
+                    new CheckoutHandler(
+                            HibernateUtil.getSessionFactory(),
+                            borrowableRepo,
+                            recordRepo
+                    );
+
+            // Create and inject the ViewModel.
+            MyBooksViewModel viewModel =
+                    new MyBooksViewModel(
+                            recordRepo,
+                            checkoutService
+                    );
+
+            controller.setViewModel(viewModel);
+
+            // Preserve the catalogue scene.
+            Stage stage = (Stage) myBooksButton
+                    .getScene()
+                    .getWindow();
+
+            controller.setReturnScene(stage.getScene());
+
+            // Display My Books.
+            stage.setScene(new Scene(root));
+            stage.setTitle("My Books");
+
+        } catch (IOException e) {
+
+            statusLabel.setText(
+                    "Unable to open My Books."
+            );
+
+            e.printStackTrace();
+
+        } catch (RuntimeException e) {
+
+            statusLabel.setText(
+                    "Unable to initialize My Books."
             );
 
             e.printStackTrace();
