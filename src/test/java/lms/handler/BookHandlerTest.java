@@ -12,6 +12,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -618,4 +619,214 @@ void markBookDamages_NullId_ThrowsException() {
 	    verify(transaction, never()).commit();
 	}
 
+	@Test
+	void markBookLost_Success_CreatesLostAndRemovedRecords() {
+
+	    // Arrange
+	    when(borrowableRepo.findById(1L, session)).thenReturn(book);
+
+	    when(borrowableRepo.save(book, session)).thenReturn(book);
+
+	    when(recordRepo.save(any(Record.class), eq(session)))
+	            .thenAnswer(invocation -> invocation.getArgument(0));
+
+	    // Act
+	    Record result = bookHandler.markBookLost(1L, user);
+
+	    // Assert: returned LOST record
+	    assertNotNull(result);
+	    assertSame(book, result.getItem());
+	    assertSame(user, result.getUser());
+	    assertEquals(Events.LOST, result.getEvent());
+
+	    // Assert: book is inactive
+	    assertFalse(book.isActive());
+
+	    // Assert: both audit records were saved
+	    ArgumentCaptor<Record> recordCaptor =
+	            ArgumentCaptor.forClass(Record.class);
+
+	    verify(recordRepo, times(2))
+	            .save(recordCaptor.capture(), eq(session));
+
+	    List<Record> savedRecords = recordCaptor.getAllValues();
+
+	    assertEquals(Events.LOST, savedRecords.get(0).getEvent());
+	    assertEquals(Events.ITEM_REMOVED, savedRecords.get(1).getEvent());
+
+	    assertSame(result, savedRecords.get(0));
+
+	    // Assert: persistence and transaction
+	    verify(borrowableRepo).save(book, session);
+
+	    verify(transaction).commit();
+	    verify(transaction, never()).rollback();
+	}
+
+	@Test
+	void markBookLost_NullId_ThrowsException() {
+
+	    assertThrows(
+	            IllegalArgumentException.class,
+	            () -> bookHandler.markBookLost(null, user)
+	    );
+
+	    verifyNoInteractions(sessionFactory);
+	    verifyNoInteractions(borrowableRepo);
+	    verifyNoInteractions(recordRepo);
+	}
+
+	@Test
+	void markBookLost_NullUser_ThrowsException() {
+
+	    assertThrows(
+	            IllegalArgumentException.class,
+	            () -> bookHandler.markBookLost(1L, null)
+	    );
+
+	    verifyNoInteractions(sessionFactory);
+	    verifyNoInteractions(borrowableRepo);
+	    verifyNoInteractions(recordRepo);
+	}
+
+	@Test
+	void markBookLost_BookNotFound_RollsBackTransaction() {
+
+	    // Arrange
+	    when(borrowableRepo.findById(1L, session)).thenReturn(null);
+	    when(transaction.isActive()).thenReturn(true);
+
+	    // Act and Assert
+	    assertThrows(
+	            IllegalArgumentException.class,
+	            () -> bookHandler.markBookLost(1L, user)
+	    );
+
+	    verify(transaction).rollback();
+	    verify(transaction, never()).commit();
+
+	    verify(borrowableRepo, never()).save(any(), eq(session));
+	    verifyNoInteractions(recordRepo);
+	}
+
+	@Test
+	void markBookLost_ItemIsNotBook_RollsBackTransaction() {
+
+	    // Arrange
+	    Borrowable item = mock(Borrowable.class);
+
+	    when(borrowableRepo.findById(1L, session)).thenReturn(item);
+	    when(transaction.isActive()).thenReturn(true);
+
+	    // Act and Assert
+	    assertThrows(
+	            IllegalArgumentException.class,
+	            () -> bookHandler.markBookLost(1L, user)
+	    );
+
+	    verify(transaction).rollback();
+	    verify(transaction, never()).commit();
+
+	    verify(borrowableRepo, never()).save(any(), eq(session));
+	    verifyNoInteractions(recordRepo);
+	}
+
+	@Test
+	void markBookLost_BookSaveFails_RollsBackTransaction() {
+
+	    // Arrange
+	    RuntimeException exception =
+	            new RuntimeException("Book save failed");
+
+	    when(transaction.isActive()).thenReturn(true);
+	    when(borrowableRepo.findById(1L, session)).thenReturn(book);
+
+	    when(borrowableRepo.save(book, session))
+	            .thenThrow(exception);
+
+	    // Act and Assert
+	    RuntimeException thrown = assertThrows(
+	            RuntimeException.class,
+	            () -> bookHandler.markBookLost(1L, user)
+	    );
+
+	    assertSame(exception, thrown);
+
+	    verify(borrowableRepo).save(book, session);
+
+	    verify(transaction).rollback();
+	    verify(transaction, never()).commit();
+
+	    verifyNoInteractions(recordRepo);
+	}
+
+	@Test
+	void markBookLost_LostRecordSaveFails_RollsBackTransaction() {
+
+	    // Arrange
+	    RuntimeException exception =
+	            new RuntimeException("Lost record save failed");
+
+	    when(transaction.isActive()).thenReturn(true);
+	    when(borrowableRepo.findById(1L, session)).thenReturn(book);
+	    when(borrowableRepo.save(book, session)).thenReturn(book);
+
+	    doThrow(exception)
+	            .when(recordRepo)
+	            .save(any(Record.class), eq(session));
+
+	    // Act and Assert
+	    RuntimeException thrown = assertThrows(
+	            RuntimeException.class,
+	            () -> bookHandler.markBookLost(1L, user)
+	    );
+
+	    assertSame(exception, thrown);
+
+	    verify(borrowableRepo).save(book, session);
+	    verify(recordRepo).save(any(Record.class), eq(session));
+
+	    verify(transaction).rollback();
+	    verify(transaction, never()).commit();
+	}
+
+	@Test
+	void markBookLost_RemovedRecordSaveFails_RollsBackTransaction() {
+
+	    // Arrange
+	    RuntimeException exception =
+	            new RuntimeException("Removed record save failed");
+
+	    when(transaction.isActive()).thenReturn(true);
+	    when(borrowableRepo.findById(1L, session)).thenReturn(book);
+	    when(borrowableRepo.save(book, session)).thenReturn(book);
+
+	    when(recordRepo.save(any(Record.class), eq(session)))
+	            .thenAnswer(invocation -> {
+	                Record record = invocation.getArgument(0);
+
+	                if (record.getEvent() == Events.LOST) {
+	                    return record;
+	                }
+
+	                throw exception;
+	            });
+
+	    // Act and Assert
+	    RuntimeException thrown = assertThrows(
+	            RuntimeException.class,
+	            () -> bookHandler.markBookLost(1L, user)
+	    );
+
+	    assertSame(exception, thrown);
+
+	    verify(borrowableRepo).save(book, session);
+
+	    verify(recordRepo, times(2))
+	            .save(any(Record.class), eq(session));
+
+	    verify(transaction).rollback();
+	    verify(transaction, never()).commit();
+	}
+	
 }

@@ -7,8 +7,6 @@ import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.Transaction;
 
-import lms.dao.BorrowableDAO;
-import lms.dao.RecordDAO;
 import lms.model.Book;
 import lms.model.Borrowable;
 import lms.model.Events;
@@ -285,7 +283,7 @@ public class BookHandler implements BookService {
 	    }
 
 	    if (user == null) {
-	        throw new IllegalArgumentException(
+	        throw new IllegalArgumentException( 
 	        		"User cannot be null."
 	        );
 	    }

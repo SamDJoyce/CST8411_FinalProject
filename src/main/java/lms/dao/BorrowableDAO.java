@@ -81,7 +81,7 @@ public class BorrowableDAO implements BorrowableRepository {
 	        return session.createQuery(
 	                "SELECT DISTINCT b FROM Book b "
 	              + "LEFT JOIN FETCH b.categories "
-	              + "WHERE b.isbn like :isbn "
+	              + "WHERE LOWER(b.isbn) like :isbn "
 	              + "AND b.active = true",
 	                Book.class
 	        )

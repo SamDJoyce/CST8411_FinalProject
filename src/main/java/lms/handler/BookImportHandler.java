@@ -50,7 +50,7 @@ public class BookImportHandler implements BookImportService {
         // Parse and validate the CSV before opening a transaction
         List<Book> books = csvBookReader.read(csvPath);
 
-        // Nothing to import
+        // Nothing to import 
         if (books.isEmpty()) {
             return List.of();
         }
