@@ -17,7 +17,11 @@ import lms.config.HibernateUtil;
 import lms.dao.BorrowableDAO;
 import lms.dao.RecordDAO;
 import lms.handler.BookHandler;
+import lms.handler.BookImportHandler;
 import lms.handler.CheckoutHandler;
+import lms.importer.CsvBookReader;
+import lms.repository.BorrowableRepository;
+import lms.repository.RecordRepository;
 import lms.search.AuthorSearchStrategy;
 import lms.search.CategorySearchStrategy;
 import lms.search.IsbnSearchStrategy;
@@ -25,6 +29,8 @@ import lms.search.KeywordSearchStrategy;
 import lms.search.SearchEngine;
 import lms.search.SearchStrategy;
 import lms.search.TitleSearchStrategy;
+import lms.services.BookImportService;
+import lms.services.BookReaderService;
 import lms.services.BookService;
 import lms.services.CheckoutService;
 import lms.services.SearchService;
@@ -223,12 +229,12 @@ public class MainController {
                     loader.getController();
 
             // Create the required database repositories.
-            BorrowableDAO borrowableRepo =
+            BorrowableRepository borrowableRepo =
                     new BorrowableDAO(
                             HibernateUtil.getSessionFactory()
                     );
 
-            RecordDAO recordRepo =
+            RecordRepository recordRepo =
                     new RecordDAO(
                             HibernateUtil.getSessionFactory()
                     );
@@ -239,10 +245,25 @@ public class MainController {
                     borrowableRepo,
                     recordRepo
             );
+            
+            // Create the CSV reader.
+            BookReaderService importService = new CsvBookReader();
+
+            // Create the book import handler.
+            BookImportService bookImportHandler =
+                    new BookImportHandler(
+                            HibernateUtil.getSessionFactory(),
+                            borrowableRepo,
+                            recordRepo,
+                            importService
+                    );
 
             // Create and inject the ViewModel.
             BookManagementViewModel viewModel =
-                    new BookManagementViewModel(bookHandler);
+                    new BookManagementViewModel(
+                            bookHandler,
+                            bookImportHandler
+                    );
 
             controller.setViewModel(viewModel);
 

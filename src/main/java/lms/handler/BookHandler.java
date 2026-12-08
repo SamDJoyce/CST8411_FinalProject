@@ -14,6 +14,8 @@ import lms.model.Borrowable;
 import lms.model.Events;
 import lms.model.Record;
 import lms.model.User;
+import lms.repository.BorrowableRepository;
+import lms.repository.RecordRepository;
 import lms.services.BookService;
 
 /**
@@ -27,13 +29,13 @@ import lms.services.BookService;
 public class BookHandler implements BookService {
 
     private final SessionFactory sessionFactory;
-    private final BorrowableDAO borrowableRepo;
-    private final RecordDAO recordRepo;
+    private final BorrowableRepository borrowableRepo;
+    private final RecordRepository recordRepo;
 
     public BookHandler(
-            SessionFactory sessionFactory,
-            BorrowableDAO  borrowableRepo,
-            RecordDAO      recordRepo) {
+            SessionFactory 		  sessionFactory,
+            BorrowableRepository  borrowableRepo,
+            RecordRepository      recordRepo) {
 
         this.sessionFactory = sessionFactory;
         this.borrowableRepo = borrowableRepo;

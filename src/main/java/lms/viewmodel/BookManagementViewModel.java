@@ -1,6 +1,8 @@
 
 package lms.viewmodel;
 
+import java.io.IOException;
+import java.nio.file.Path;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -9,24 +11,29 @@ import java.util.Set;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import lms.config.AppSession;
+import lms.handler.BookImportHandler;
 import lms.model.Book;
 import lms.model.BookSummary;
 import lms.model.Record;
 import lms.model.User;
+import lms.services.BookImportService;
 import lms.services.BookService;
 
 public class BookManagementViewModel {
 
     private final BookService bookService;
+    private final BookImportService bookImportHandler;
 
     private final ObservableList<BookSummary> bookSummaries =
             FXCollections.observableArrayList();
 
     // Constructor
     public BookManagementViewModel(
-    		BookService bookService
+            BookService bookService,
+            BookImportService bookImportHandler
     ) {
         this.bookService = bookService;
+        this.bookImportHandler = bookImportHandler;
     }
 
     // Retrieve grouped inventory
@@ -176,6 +183,21 @@ public class BookManagementViewModel {
         }
 
         loadInventory();
+    }
+    
+ // Import physical book copies from a CSV file
+    public int importBooks(Path csvPath) throws IOException {
+
+        User user = AppSession.getCurrentUser();
+
+        int importedCount = bookImportHandler.importBooks(
+                csvPath,
+                user
+        	).size();
+
+        loadInventory();
+
+        return importedCount;
     }
     
  // Retrieve the history of a physical book copy

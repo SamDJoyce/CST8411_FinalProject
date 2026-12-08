@@ -39,6 +39,9 @@
 
 			    <Button text="Add Book"
 			            onAction="#handleAddBook"/>
+			            
+			    <Button text="Import Books"
+			            onAction="#handleImportBooks"/>
 
                 <Button text="Refresh"
                         onAction="#handleRefresh"/>

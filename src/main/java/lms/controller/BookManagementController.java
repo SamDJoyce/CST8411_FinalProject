@@ -1,6 +1,7 @@
 
 package lms.controller;
 
+import java.io.File;
 import java.io.IOException;
 import java.util.Objects;
 
@@ -13,6 +14,7 @@ import javafx.scene.Scene;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
+import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 import lms.model.BookSummary;
 import lms.viewmodel.BookManagementViewModel;
@@ -188,6 +190,58 @@ public class BookManagementController {
 
             statusLabel.setText(
                     "Unable to open the book copies window."
+            );
+
+            e.printStackTrace();
+        }
+    }
+    
+ // Import books from a CSV file
+    @FXML
+    private void handleImportBooks() {
+
+        FileChooser fileChooser = new FileChooser();
+
+        fileChooser.setTitle("Import Books from CSV");
+
+        fileChooser.getExtensionFilters().add(
+                new FileChooser.ExtensionFilter(
+                        "CSV Files",
+                        "*.csv"
+                )
+        );
+
+        File selectedFile = fileChooser.showOpenDialog(
+                bookTable.getScene().getWindow()
+        );
+
+        // User cancelled the file selection.
+        if (selectedFile == null) {
+            return;
+        }
+
+        try {
+
+            int importedCount = viewModel.importBooks(
+                    selectedFile.toPath()
+            );
+
+            statusLabel.setText(
+                    importedCount + " book copies imported successfully."
+            );
+
+        } catch (IOException e) {
+
+            statusLabel.setText(
+                    "Unable to read the selected CSV file."
+            );
+
+            e.printStackTrace();
+
+        } catch (RuntimeException e) {
+
+            statusLabel.setText(
+                    "Unable to import books. No changes were saved."
             );
 
             e.printStackTrace();
