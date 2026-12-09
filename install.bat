@@ -57,7 +57,7 @@ if errorlevel 1 (
 )
 
 REM Verify Password Utility JAR exists
-set "UTILITY_JAR=%~dp0dependencies\simple_password_utility_v1.0.0.jar"
+set "UTILITY_JAR=%~dp0dependencies\password_utility_v1.0.0.jar"
 
 if not exist "%UTILITY_JAR%" (
     echo ERROR: Password Utility JAR was not found:
