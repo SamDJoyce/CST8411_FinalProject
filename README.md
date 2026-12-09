@@ -449,6 +449,19 @@ isbn,title,author,publisher,categories,publication_year
 
 The CSV importer validates the file before saving the imported records. Invalid headers, missing values, inconsistent rows, or invalid publication years cause the import to fail with an error.
 
+## Sample Data
+
+The `sample-data` directory contains `Books.csv`, a sample book catalogue
+that can be imported using the application's CSV import functionality.
+
+To load the sample catalogue:
+
+1. Launch the application.
+2. Log in using an employee or administrator account.
+3. Open Book Inventory.
+4. Select the CSV import option.
+5. Browse to `sample-data/Books.csv` and import the file.
+
 ---
 
 ## Automated Tests
