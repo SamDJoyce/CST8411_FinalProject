@@ -27,13 +27,26 @@ if errorlevel 1 (
     goto :error
 )
 
-REM Verify Java 21
-javac -version 2>&1 | findstr /C:"21" >nul
-if errorlevel 1 (
-    echo ERROR: Java 21 is required.
-    echo Please install and configure JDK 21.
+REM Verify minimum Java version (21 or higher)
+set "JAVAC_VERSION="
+set "JAVA_MAJOR="
+
+for /f "tokens=2" %%V in ('javac -version 2^>^&1') do set "JAVAC_VERSION=%%V"
+
+if not defined JAVAC_VERSION (
+    echo ERROR: Unable to determine Java compiler version.
     goto :error
 )
+
+for /f "tokens=1 delims=." %%M in ("%JAVAC_VERSION%") do set "JAVA_MAJOR=%%M"
+
+if %JAVA_MAJOR% LSS 21 (
+    echo ERROR: Java 21 or higher is required.
+    echo Detected Java version: %JAVAC_VERSION%
+    goto :error
+)
+
+echo Java compiler version %JAVAC_VERSION% detected.
 
 REM Verify Maven is available
 where mvn >nul 2>&1
@@ -44,7 +57,7 @@ if errorlevel 1 (
 )
 
 REM Verify Password Utility JAR exists
-set "UTILITY_JAR=%~dp0dependencies\password-utility-1.0.0.jar"
+set "UTILITY_JAR=%~dp0dependencies\simple_password_utility_v1.0.0.jar"
 
 if not exist "%UTILITY_JAR%" (
     echo ERROR: Password Utility JAR was not found:
